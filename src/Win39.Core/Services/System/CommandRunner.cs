@@ -51,9 +51,10 @@ public sealed class CommandRunner : ICommandRunner
 
         var stdoutBuilder = new StringBuilder();
         var stderrBuilder = new StringBuilder();
+        var outputLock = new Lock();
 
-        var stdoutTask = ReadStreamAsync(process.StandardOutput, stdoutBuilder, onOutput, ct);
-        var stderrTask = ReadStreamAsync(process.StandardError, stderrBuilder, onOutput, ct);
+        var stdoutTask = ReadStreamAsync(process.StandardOutput, stdoutBuilder, onOutput, outputLock, ct);
+        var stderrTask = ReadStreamAsync(process.StandardError, stderrBuilder, onOutput, outputLock, ct);
 
         await Task.WhenAll(stdoutTask, stderrTask, process.WaitForExitAsync(ct)).ConfigureAwait(false);
 
@@ -67,6 +68,7 @@ public sealed class CommandRunner : ICommandRunner
         StreamReader reader,
         StringBuilder buffer,
         Action<string>? onOutput,
+        Lock outputLock,
         CancellationToken ct)
     {
         while (true)
@@ -83,7 +85,14 @@ public sealed class CommandRunner : ICommandRunner
             }
 
             buffer.Append(line);
-            onOutput?.Invoke(line);
+
+            if (onOutput is not null)
+            {
+                lock (outputLock)
+                {
+                    onOutput(line);
+                }
+            }
         }
     }
 }

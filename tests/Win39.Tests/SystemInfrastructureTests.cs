@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 using Win39.Core.Services.System;
 using Xunit;
@@ -120,6 +121,46 @@ public sealed class SystemInfrastructureTests : IDisposable
         Assert.Contains("hello-win39", result.StandardOutput);
         Assert.Equal(string.Empty, result.StandardError.Trim());
         Assert.Contains(streamedLines, line => line.Contains("hello-win39", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task CommandRunner_SynchronizesOnOutputAcrossStdoutAndStderr()
+    {
+        ICommandRunner runner = new CommandRunner();
+        var streamedLines = new List<string>();
+        var concurrentOverlapDetected = false;
+        var activeCallbacks = 0;
+
+        const int pairCount = 40;
+        var result = await runner.RunAsync(
+            "cmd.exe",
+            $"/c for /L %i in (1,1,{pairCount}) do @(echo out-%i & echo err-%i 1>&2)",
+            line =>
+            {
+                if (Interlocked.Increment(ref activeCallbacks) > 1)
+                {
+                    concurrentOverlapDetected = true;
+                }
+
+                try
+                {
+                    // Non-thread-safe List<string>.Add plus brief yield to surface unsynchronized races.
+                    Thread.SpinWait(200);
+                    streamedLines.Add(line.Trim());
+                }
+                finally
+                {
+                    Interlocked.Decrement(ref activeCallbacks);
+                }
+            });
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.False(concurrentOverlapDetected);
+        Assert.Equal(pairCount * 2, streamedLines.Count);
+        Assert.Contains("out-1", streamedLines);
+        Assert.Contains($"out-{pairCount}", streamedLines);
+        Assert.Contains("err-1", streamedLines);
+        Assert.Contains($"err-{pairCount}", streamedLines);
     }
 
     [Fact]
