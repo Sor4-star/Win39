@@ -261,5 +261,13 @@
     <sys:String x:Key="StudioCyberGridLabel">Show subtle Cyber/Miku grid</sys:String>
     <sys:String x:Key="StudioLibraryTitle">Local Library &amp; Cloud Upload</sys:String>
     <sys:String x:Key="StudioImportLocal">Import File</sys:String>
+    <sys:String x:Key="StudioCanvasHint">Tip: drag on preview to move the selected layer and scroll mouse wheel to scale!</sys:String>
+    <sys:String x:Key="StudioLayersTitle">Wallpaper Layers (Z-Order &amp; Elements)</sys:String>
+    <sys:String x:Key="StudioTabLayerInspector">Selected Layer</sys:String>
+    <sys:String x:Key="StudioTabBackground">Background &amp; Colors</sys:String>
+    <sys:String x:Key="StudioBgRemovalLabel">Remove Background (Chroma-Key for web images)</sys:String>
+    <sys:String x:Key="StudioShapeTypeLabel">Shape Type</sys:String>
+    <sys:String x:Key="StudioDecorationTypeLabel">Decoration Style</sys:String>
+    <sys:String x:Key="StudioBrowseBgOnline">🌐 Browse Background</sys:String>
 
 </ResourceDictionary>

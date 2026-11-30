@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -163,6 +165,10 @@ public partial class EmbeddedMediaBrowser : UserControl
         };
     }
 
+    private static readonly Regex PinterestThumbRegex = new(
+        @"^https?://i\.pinimg\.com/(?:236x|474x|564x|736x|1200x)/(.+?)\.(?:jpg|jpeg|png|webp)(?:\?.*)?$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     private async Task CaptureFromUriAsync(string uriString)
     {
         try
@@ -170,8 +176,8 @@ public partial class EmbeddedMediaBrowser : UserControl
             Directory.CreateDirectory(DownloadsDirectory);
             StatusText.Text = "Baixando mídia selecionada...";
 
-            byte[] bytes;
-            string ext;
+            byte[]? bytes = null;
+            string ext = ".png";
 
             if (uriString.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
             {
@@ -183,15 +189,45 @@ public partial class EmbeddedMediaBrowser : UserControl
                 ext = header.Contains("gif", StringComparison.OrdinalIgnoreCase) ? ".gif"
                     : header.Contains("jpeg", StringComparison.OrdinalIgnoreCase) ? ".jpg"
                     : header.Contains("webp", StringComparison.OrdinalIgnoreCase) ? ".webp"
-                    : ".png";
+                    : DetectExtensionFromBytes(bytes, ".png");
             }
             else
             {
-                using var resp = await SharedHttp.GetAsync(uriString);
-                resp.EnsureSuccessStatusCode();
-                bytes = await resp.Content.ReadAsByteArrayAsync();
-                var mediaType = resp.Content.Headers.ContentType?.MediaType ?? string.Empty;
-                ext = ResolveExtension(uriString, mediaType);
+                foreach (var candidateUri in BuildCandidateMediaUris(uriString))
+                {
+                    try
+                    {
+                        using var resp = await SharedHttp.GetAsync(candidateUri);
+                        if (!resp.IsSuccessStatusCode)
+                            continue;
+
+                        var mediaType = resp.Content.Headers.ContentType?.MediaType ?? string.Empty;
+                        if (mediaType.Contains("html", StringComparison.OrdinalIgnoreCase) ||
+                            mediaType.Contains("xml", StringComparison.OrdinalIgnoreCase))
+                        {
+                            continue;
+                        }
+
+                        var downloaded = await resp.Content.ReadAsByteArrayAsync();
+                        if (downloaded.Length == 0 || LooksLikeHtmlPayload(downloaded))
+                            continue;
+
+                        bytes = downloaded;
+                        ext = ResolveExtension(candidateUri, mediaType, downloaded);
+                        break;
+                    }
+                    catch
+                    {
+                        // Try next candidate URI.
+                    }
+                }
+            }
+
+            if (bytes is null || bytes.Length == 0)
+            {
+                StatusText.Text = "Erro ao capturar: o link selecionado retornou página HTML ou mídia indisponível.";
+                _log?.Warn(nameof(EmbeddedMediaBrowser), $"Rejected non-media or HTML payload for '{uriString}'.");
+                return;
             }
 
             var targetPath = Path.Combine(DownloadsDirectory, $"win39-web-{DateTime.UtcNow:yyyyMMddHHmmssfff}{ext}");
@@ -206,6 +242,38 @@ public partial class EmbeddedMediaBrowser : UserControl
             StatusText.Text = $"Erro ao capturar: {ex.Message}";
             _log?.Warn(nameof(EmbeddedMediaBrowser), $"Failed to capture '{uriString}': {ex.Message}");
         }
+    }
+
+    private static IReadOnlyList<string> BuildCandidateMediaUris(string uriString)
+    {
+        var match = PinterestThumbRegex.Match(uriString.Trim());
+        if (!match.Success)
+            return [uriString];
+
+        var pathBody = match.Groups[1].Value;
+        return
+        [
+            $"https://i.pinimg.com/originals/{pathBody}.png",
+            $"https://i.pinimg.com/originals/{pathBody}.jpg",
+            uriString
+        ];
+    }
+
+    private static bool LooksLikeHtmlPayload(byte[] bytes)
+    {
+        int i = 0;
+        while (i < bytes.Length && i < 64 && (bytes[i] == ' ' || bytes[i] == '\t' || bytes[i] == '\r' || bytes[i] == '\n'))
+            i++;
+
+        if (i >= bytes.Length || bytes[i] != (byte)'<')
+            return false;
+
+        var prefixLen = Math.Min(bytes.Length - i, 32);
+        var head = System.Text.Encoding.ASCII.GetString(bytes, i, prefixLen);
+        return head.StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase)
+            || head.StartsWith("<html", StringComparison.OrdinalIgnoreCase)
+            || head.StartsWith("<head", StringComparison.OrdinalIgnoreCase)
+            || head.StartsWith("<?xml", StringComparison.OrdinalIgnoreCase);
     }
 
     private void OnPortalClick(object sender, RoutedEventArgs e)
@@ -269,8 +337,15 @@ public partial class EmbeddedMediaBrowser : UserControl
         };
     }
 
-    private static string ResolveExtension(string uriString, string contentType)
+    private static string ResolveExtension(string uriString, string contentType, byte[]? bytes = null)
     {
+        if (bytes is { Length: >= 4 })
+        {
+            var magicExt = DetectExtensionFromBytes(bytes, string.Empty);
+            if (!string.IsNullOrEmpty(magicExt))
+                return magicExt;
+        }
+
         if (contentType.Contains("gif", StringComparison.OrdinalIgnoreCase)) return ".gif";
         if (contentType.Contains("png", StringComparison.OrdinalIgnoreCase)) return ".png";
         if (contentType.Contains("jpeg", StringComparison.OrdinalIgnoreCase)) return ".jpg";
@@ -291,6 +366,20 @@ public partial class EmbeddedMediaBrowser : UserControl
         }
 
         return ".png";
+    }
+
+    private static string DetectExtensionFromBytes(byte[] bytes, string fallback)
+    {
+        if (bytes.Length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47)
+            return ".png";
+        if (bytes.Length >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF)
+            return ".jpg";
+        if (bytes.Length >= 6 && bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x38)
+            return ".gif";
+        if (bytes.Length >= 12 && bytes[0] == 0x52 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x46 &&
+            bytes[8] == 0x57 && bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50)
+            return ".webp";
+        return fallback;
     }
 
     private static HttpClient CreateHttpClient()

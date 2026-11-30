@@ -1,0 +1,169 @@
+<UserControl x:Class="Win39.App.Controls.HsvColorPickerControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="PickerRoot">
+    <Border Background="#18FFFFFF"
+            BorderBrush="{DynamicResource Win39BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="10">
+        <StackPanel>
+            <!-- Header + Preview Swatch + Hex Input -->
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="92" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0"
+                           Text="{Binding Header, ElementName=PickerRoot}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Win39TextPrimaryBrush}"
+                           VerticalAlignment="Center" />
+
+                <Border Grid.Column="1"
+                        x:Name="PreviewSwatch"
+                        Width="24"
+                        Height="24"
+                        CornerRadius="6"
+                        BorderBrush="#66FFFFFF"
+                        BorderThickness="1"
+                        Background="#39C5BB"
+                        Margin="8,0" />
+
+                <TextBox Grid.Column="2"
+                         x:Name="HexInputBox"
+                         Text="#39C5BB"
+                         FontFamily="Consolas"
+                         FontSize="12"
+                         Padding="6,4"
+                         VerticalContentAlignment="Center"
+                         Background="#22000000"
+                         Foreground="{DynamicResource Win39TextPrimaryBrush}"
+                         BorderBrush="{DynamicResource Win39BorderBrush}"
+                         BorderThickness="1"
+                         TextChanged="OnHexInputChanged" />
+            </Grid>
+
+            <!-- Hue Slider (0..360) -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="22" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="42" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="H" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Win39TextSecondaryBrush}" VerticalAlignment="Center" />
+                <Grid Grid.Column="1" Margin="4,0">
+                    <Border Height="10" CornerRadius="5" VerticalAlignment="Center" BorderBrush="#33FFFFFF" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                                <GradientStop Color="#FFFF0000" Offset="0.00" />
+                                <GradientStop Color="#FFFFFF00" Offset="0.167" />
+                                <GradientStop Color="#FF00FF00" Offset="0.333" />
+                                <GradientStop Color="#FF00FFFF" Offset="0.50" />
+                                <GradientStop Color="#FF0000FF" Offset="0.667" />
+                                <GradientStop Color="#FFFF00FF" Offset="0.833" />
+                                <GradientStop Color="#FFFF0000" Offset="1.00" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Slider x:Name="HueSlider"
+                            Minimum="0"
+                            Maximum="360"
+                            IsMoveToPointEnabled="True"
+                            VerticalAlignment="Center"
+                            ValueChanged="OnHsvSliderChanged" />
+                </Grid>
+                <TextBlock Grid.Column="2" x:Name="HueValueText" Text="176°" FontSize="11"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Win39TextSecondaryBrush}" />
+            </Grid>
+
+            <!-- Saturation Slider (0..100) -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="22" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="42" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="S" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Win39TextSecondaryBrush}" VerticalAlignment="Center" />
+                <Grid Grid.Column="1" Margin="4,0">
+                    <Border x:Name="SatTrackBorder" Height="10" CornerRadius="5" VerticalAlignment="Center"
+                            BorderBrush="#33FFFFFF" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush x:Name="SatGradientBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+                                <GradientStop x:Name="SatStartStop" Color="#FFC5C5C5" Offset="0" />
+                                <GradientStop x:Name="SatEndStop" Color="#FF39C5BB" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Slider x:Name="SatSlider"
+                            Minimum="0"
+                            Maximum="100"
+                            IsMoveToPointEnabled="True"
+                            VerticalAlignment="Center"
+                            ValueChanged="OnHsvSliderChanged" />
+                </Grid>
+                <TextBlock Grid.Column="2" x:Name="SatValueText" Text="71%" FontSize="11"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Win39TextSecondaryBrush}" />
+            </Grid>
+
+            <!-- Brightness / Value Slider (0..100) -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="22" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="42" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="B" FontSize="11" FontWeight="SemiBold"
+                           Foreground="{DynamicResource Win39TextSecondaryBrush}" VerticalAlignment="Center" />
+                <Grid Grid.Column="1" Margin="4,0">
+                    <Border x:Name="ValTrackBorder" Height="10" CornerRadius="5" VerticalAlignment="Center"
+                            BorderBrush="#33FFFFFF" BorderThickness="1">
+                        <Border.Background>
+                            <LinearGradientBrush x:Name="ValGradientBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+                                <GradientStop Color="#FF000000" Offset="0" />
+                                <GradientStop x:Name="ValEndStop" Color="#FF39C5BB" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Slider x:Name="ValSlider"
+                            Minimum="0"
+                            Maximum="100"
+                            IsMoveToPointEnabled="True"
+                            VerticalAlignment="Center"
+                            ValueChanged="OnHsvSliderChanged" />
+                </Grid>
+                <TextBlock Grid.Column="2" x:Name="ValValueText" Text="77%" FontSize="11"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Foreground="{DynamicResource Win39TextSecondaryBrush}" />
+            </Grid>
+
+            <!-- Quick Theme Swatches -->
+            <WrapPanel Visibility="{Binding ShowSwatches, ElementName=PickerRoot, Converter={StaticResource BoolToVis}}"
+                       Margin="0,2,0,0">
+                <Button Width="20" Height="20" Margin="0,0,5,0" Padding="0" Background="#39C5BB" BorderBrush="#66FFFFFF"
+                        Tag="#39C5BB" Click="OnSwatchClick" ToolTip="Miku Teal (#39C5BB)" />
+                <Button Width="20" Height="20" Margin="0,0,5,0" Padding="0" Background="#FF6B9D" BorderBrush="#66FFFFFF"
+                        Tag="#FF6B9D" Click="OnSwatchClick" ToolTip="Sakura Pink (#FF6B9D)" />
+                <Button Width="20" Height="20" Margin="0,0,5,0" Padding="0" Background="#7EC8E3" BorderBrush="#66FFFFFF"
+                        Tag="#7EC8E3" Click="OnSwatchClick" ToolTip="Snow Cyan (#7EC8E3)" />
+                <Button Width="20" Height="20" Margin="0,0,5,0" Padding="0" Background="#B8A9FF" BorderBrush="#66FFFFFF"
+                        Tag="#B8A9FF" Click="OnSwatchClick" ToolTip="Violet (#B8A9FF)" />
+                <Button Width="20" Height="20" Margin="0,0,5,0" Padding="0" Background="#FFD166" BorderBrush="#66FFFFFF"
+                        Tag="#FFD166" Click="OnSwatchClick" ToolTip="Gold (#FFD166)" />
+                <Button Width="20" Height="20" Margin="0,0,5,0" Padding="0" Background="#0B1520" BorderBrush="#66FFFFFF"
+                        Tag="#0B1520" Click="OnSwatchClick" ToolTip="Midnight (#0B1520)" />
+                <Button Width="20" Height="20" Margin="0,0,5,0" Padding="0" Background="#FFFFFF" BorderBrush="#66FFFFFF"
+                        Tag="#FFFFFF" Click="OnSwatchClick" ToolTip="White (#FFFFFF)" />
+                <Button Width="20" Height="20" Margin="0,0,0,0" Padding="0" Background="#000000" BorderBrush="#66FFFFFF"
+                        Tag="#000000" Click="OnSwatchClick" ToolTip="Black (#000000)" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

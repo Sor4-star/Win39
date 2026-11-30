@@ -261,5 +261,13 @@
     <sys:String x:Key="StudioCyberGridLabel">Mostrar grade Cyber/Miku sutil</sys:String>
     <sys:String x:Key="StudioLibraryTitle">Biblioteca Local &amp; Upload na Nuvem</sys:String>
     <sys:String x:Key="StudioImportLocal">Importar Arquivo</sys:String>
+    <sys:String x:Key="StudioCanvasHint">Dica: arraste no preview para mover a camada selecionada e use a roda do mouse para escalar!</sys:String>
+    <sys:String x:Key="StudioLayersTitle">Camadas do Wallpaper (Ordem &amp; Elementos)</sys:String>
+    <sys:String x:Key="StudioTabLayerInspector">Camada Selecionada</sys:String>
+    <sys:String x:Key="StudioTabBackground">Fundo &amp; Cores</sys:String>
+    <sys:String x:Key="StudioBgRemovalLabel">Remover Fundo (Chroma-Key para PNGs da web)</sys:String>
+    <sys:String x:Key="StudioShapeTypeLabel">Tipo de Forma Geométrica</sys:String>
+    <sys:String x:Key="StudioDecorationTypeLabel">Estilo de Decoração</sys:String>
+    <sys:String x:Key="StudioBrowseBgOnline">🌐 Buscar Fundo Online</sys:String>
 
 </ResourceDictionary>
