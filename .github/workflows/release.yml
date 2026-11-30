@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   publish-release:
@@ -61,6 +63,13 @@ jobs:
 
           $hash = (Get-FileHash dist/artifacts/Win39.App.exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  Win39.App.exe" | Out-File -FilePath dist/artifacts/Win39.App.exe.sha256 -Encoding ascii -NoNewline
+
+      - name: Attest Build Provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/artifacts/Win39.App.exe
+            dist/artifacts/Win39-win-x64-portable.zip
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
