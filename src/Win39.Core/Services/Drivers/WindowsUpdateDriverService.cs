@@ -101,11 +101,11 @@ public sealed class WindowsUpdateDriverService
                             continue;
                         }
 
-                        var title = GetProperty(update, "Title")?.ToString()?.Trim() ?? updateId;
-                        var manufacturer = NullIfWhiteSpace(GetProperty(update, "DriverManufacturer")?.ToString());
-                        var model = NullIfWhiteSpace(GetProperty(update, "DriverModel")?.ToString());
-                        var maxDownloadSize = ConvertToInt64(GetProperty(update, "MaxDownloadSize"));
-                        var rebootRequired = ConvertToBoolean(GetProperty(update, "RebootRequired"));
+                        var title = TryGetProperty(update, "Title")?.ToString()?.Trim() ?? updateId;
+                        var manufacturer = NullIfWhiteSpace(TryGetProperty(update, "DriverManufacturer")?.ToString());
+                        var model = NullIfWhiteSpace(TryGetProperty(update, "DriverModel")?.ToString());
+                        var maxDownloadSize = ConvertToInt64(TryGetProperty(update, "MaxDownloadSize"));
+                        var rebootRequired = ConvertToBoolean(TryGetProperty(update, "RebootRequired"));
 
                         items.Add(new DriverUpdateItem(
                             UpdateId: updateId,
@@ -308,10 +308,10 @@ public sealed class WindowsUpdateDriverService
                 SetProperty(installer, "Updates", toInstall);
                 installResult = InvokeMethod(installer, "Install");
 
-                var installCode = installResult is null ? 0 : ConvertToInt32(GetProperty(installResult, "ResultCode"));
-                var rebootRequired = installResult is not null && ConvertToBoolean(GetProperty(installResult, "RebootRequired"));
-                var succeeded = installCode is 2 or 3;
-                var installedCount = succeeded ? selectedCount : 0;
+                var installCode = installResult is null ? 0 : ConvertToInt32(TryGetProperty(installResult, "ResultCode"));
+                var rebootRequired = installResult is not null && ConvertToBoolean(TryGetProperty(installResult, "RebootRequired"));
+                var installedCount = CountInstalledUpdates(installResult, installCode, selectedCount);
+                var succeeded = installCode == 2 || (installCode == 3 && installedCount > 0);
 
                 var summary = succeeded
                     ? $"Installed {installedCount} driver update(s). Reboot required: {rebootRequired}."
@@ -362,6 +362,57 @@ public sealed class WindowsUpdateDriverService
         }, ct);
     }
 
+    private static int CountInstalledUpdates(object? installResult, int installCode, int selectedCount)
+    {
+        if (installResult is null || selectedCount <= 0)
+        {
+            return 0;
+        }
+
+        if (installCode == 2)
+        {
+            return selectedCount;
+        }
+
+        if (installCode != 3)
+        {
+            return 0;
+        }
+
+        var installedCount = 0;
+        var queriedAny = false;
+
+        for (var i = 0; i < selectedCount; i++)
+        {
+            object? itemResult = null;
+            try
+            {
+                itemResult = InvokeMethod(installResult, "GetUpdateResult", i);
+                if (itemResult is null)
+                {
+                    continue;
+                }
+
+                queriedAny = true;
+                var itemCode = ConvertToInt32(TryGetProperty(itemResult, "ResultCode"));
+                if (itemCode == 2)
+                {
+                    installedCount++;
+                }
+            }
+            catch
+            {
+                // Ignore per-item query errors and continue inspecting remaining updates.
+            }
+            finally
+            {
+                ReleaseComObjectSafe(itemResult);
+            }
+        }
+
+        return queriedAny ? installedCount : selectedCount;
+    }
+
     private static object? InvokeMethod(object target, string methodName, params object[] args) =>
         target.GetType().InvokeMember(
             methodName,
@@ -379,6 +430,18 @@ public sealed class WindowsUpdateDriverService
             target: target,
             args: null,
             culture: CultureInfo.InvariantCulture);
+
+    private static object? TryGetProperty(object target, string propertyName)
+    {
+        try
+        {
+            return GetProperty(target, propertyName);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     private static object? GetIndexedProperty(object target, string propertyName, int index) =>
         target.GetType().InvokeMember(
