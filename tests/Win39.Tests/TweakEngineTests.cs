@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Win39.Core.Models;
@@ -188,6 +189,19 @@ public sealed class TweakEngineTests : IDisposable
                 Assert.DoesNotContain(forbidden, combinedText, StringComparison.OrdinalIgnoreCase);
             }
 
+            var hasNonReversibleAction = tweak.Actions.Any(a =>
+                string.Equals(a.Kind, "AppxRemove", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(a.Kind, "TempCleanup", StringComparison.OrdinalIgnoreCase));
+
+            if (hasNonReversibleAction)
+            {
+                Assert.False(tweak.IsReversible, $"Tweak '{tweak.Id}' uses AppxRemove/TempCleanup and must have isReversible=false.");
+            }
+            else
+            {
+                Assert.True(tweak.IsReversible, $"Tweak '{tweak.Id}' should be reversible.");
+            }
+
             foreach (var action in tweak.Actions)
             {
                 if (string.Equals(action.Kind, "ServiceStartMode", StringComparison.OrdinalIgnoreCase))
@@ -348,12 +362,21 @@ public sealed class TweakEngineTests : IDisposable
         var runner = new FakeCommandRunner();
         var service = new RestorePointService(runner, log);
 
-        var created = await service.CreateRestorePointAsync("Win39 Pre-Tweak Snapshot");
+        var created = await service.CreateRestorePointAsync("Win39 \"Pre-Tweak\" 'Snapshot'");
 
         Assert.True(created);
         Assert.Single(runner.Invocations);
         Assert.Equal("powershell.exe", runner.Invocations[0].FileName);
-        Assert.Contains("Checkpoint-Computer", runner.Invocations[0].Arguments);
-        Assert.Contains("Win39 Pre-Tweak Snapshot", runner.Invocations[0].Arguments);
+
+        var args = runner.Invocations[0].Arguments;
+        Assert.Contains("-EncodedCommand ", args);
+        Assert.DoesNotContain("\"", args);
+
+        var encodedToken = args[(args.IndexOf("-EncodedCommand ", StringComparison.Ordinal) + "-EncodedCommand ".Length)..].Trim();
+        var decodedCommand = Encoding.Unicode.GetString(Convert.FromBase64String(encodedToken));
+
+        Assert.Contains("Checkpoint-Computer", decodedCommand);
+        Assert.Contains("-Description 'Win39 \"Pre-Tweak\" ''Snapshot'''", decodedCommand);
+        Assert.Contains("-RestorePointType 'MODIFY_SETTINGS'", decodedCommand);
     }
 }

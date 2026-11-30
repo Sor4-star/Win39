@@ -8,7 +8,7 @@
     "descriptionEn": "Removes the preinstalled Microsoft News/Bing News app for the current user.",
     "riskLevel": "Safe",
     "requiresAdmin": false,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Balanced", "Gamer"],
     "actions": [
       {
@@ -26,7 +26,7 @@
     "descriptionEn": "Removes the preinstalled MSN/Bing Weather app for the current user.",
     "riskLevel": "Safe",
     "requiresAdmin": false,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Balanced", "Gamer"],
     "actions": [
       {
@@ -44,7 +44,7 @@
     "descriptionEn": "Removes the preinstalled Clipchamp video editor for the current user.",
     "riskLevel": "Safe",
     "requiresAdmin": false,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Balanced", "Gamer"],
     "actions": [
       {
@@ -62,7 +62,7 @@
     "descriptionEn": "Removes the preinstalled Microsoft Solitaire Collection game.",
     "riskLevel": "Safe",
     "requiresAdmin": false,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Balanced", "Gamer"],
     "actions": [
       {
@@ -80,7 +80,7 @@
     "descriptionEn": "Removes the legacy Cortana package for the current user.",
     "riskLevel": "Safe",
     "requiresAdmin": false,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Balanced", "Gamer"],
     "actions": [
       {
@@ -98,7 +98,7 @@
     "descriptionEn": "Removes the Microsoft Feedback Hub application.",
     "riskLevel": "Safe",
     "requiresAdmin": false,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Gamer"],
     "actions": [
       {
@@ -535,7 +535,7 @@
     "descriptionEn": "Flushes the local DNS resolver cache to clear stale name entries.",
     "riskLevel": "Safe",
     "requiresAdmin": false,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Safe", "Balanced", "Gamer"],
     "actions": [
       {
@@ -553,7 +553,7 @@
     "descriptionEn": "Removes unlocked temporary files from the current user's %TEMP% directory.",
     "riskLevel": "Safe",
     "requiresAdmin": false,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Safe", "Balanced", "Gamer"],
     "actions": [
       {
@@ -571,7 +571,7 @@
     "descriptionEn": "Removes unlocked temporary files from C:\\Windows\\Temp.",
     "riskLevel": "Safe",
     "requiresAdmin": true,
-    "isReversible": true,
+    "isReversible": false,
     "profiles": ["Balanced", "Gamer"],
     "actions": [
       {
