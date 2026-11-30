@@ -95,6 +95,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
     public PersonalizationViewModel(
         NativePersonalizationService nativeService,
         ThirdPartyModService modService,
+        YasbViewModel yasb,
         ExplorerService explorerService,
         SettingsService settingsService,
         LocalizationManager localization,
@@ -102,6 +103,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
     {
         _nativeService = nativeService;
         _modService = modService;
+        Yasb = yasb;
         _explorerService = explorerService;
         _settingsService = settingsService;
         _localization = localization;
@@ -131,6 +133,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
         };
     }
 
+    public YasbViewModel Yasb { get; }
     public ObservableCollection<NativePersonalizationItemVm> NativeItems { get; } = [];
     public ObservableCollection<ThirdPartyModVm> ThirdPartyMods { get; } = [];
 

@@ -74,6 +74,7 @@ public partial class App : Application
         if (_serviceProvider is not null)
         {
             var mainVm = _serviceProvider.GetService<MainViewModel>();
+            mainVm?.Dashboard.StopLiveUpdates();
             mainVm?.Monitor.StopMonitoring();
             _serviceProvider.Dispose();
             _serviceProvider = null;
@@ -111,6 +112,9 @@ public partial class App : Application
         // Personalization
         services.AddSingleton<NativePersonalizationService>();
         services.AddSingleton<ThirdPartyModService>();
+        services.AddSingleton<YasbService>(sp => new YasbService(
+            sp.GetRequiredService<WingetService>(),
+            sp.GetRequiredService<ILogService>()));
 
         // Hardware Monitor
         services.AddSingleton<IPawnIoDetector, PawnIoDetector>();
@@ -132,6 +136,7 @@ public partial class App : Application
         services.AddSingleton<AppStoreViewModel>();
         services.AddSingleton<TweaksViewModel>();
         services.AddSingleton<PersonalizationViewModel>();
+        services.AddSingleton<YasbViewModel>();
         services.AddSingleton<MonitorViewModel>();
         services.AddSingleton<DriversViewModel>();
         services.AddSingleton<SettingsProfilesViewModel>();

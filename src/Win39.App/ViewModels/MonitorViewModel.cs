@@ -5,10 +5,6 @@ using System.Threading.Tasks;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LiveChartsCore;
-using LiveChartsCore.SkiaSharpView;
-using LiveChartsCore.SkiaSharpView.Painting;
-using SkiaSharp;
 using Win39.Core.Models;
 using Win39.Core.Services.Monitoring;
 using Win39.Core.Services.System;
@@ -22,11 +18,6 @@ public sealed partial class MonitorViewModel : ObservableObject
     private readonly HardwareMonitorService _monitorService;
     private readonly ILogService _log;
 
-    private readonly ObservableCollection<double> _cpuHistory = [];
-    private readonly ObservableCollection<double> _ramHistory = [];
-    private readonly ObservableCollection<double> _netDownHistory = [];
-    private readonly ObservableCollection<double> _netUpHistory = [];
-
     private CancellationTokenSource? _pollingCts;
     private bool _inventoryLoaded;
 
@@ -37,93 +28,19 @@ public sealed partial class MonitorViewModel : ObservableObject
 
         for (var i = 0; i < HistoryCapacity; i++)
         {
-            _cpuHistory.Add(0);
-            _ramHistory.Add(0);
-            _netDownHistory.Add(0);
-            _netUpHistory.Add(0);
+            CpuHistory.Add(0);
+            RamHistory.Add(0);
+            NetDownHistory.Add(0);
+            NetUpHistory.Add(0);
         }
-
-        CpuRamSeries =
-        [
-            new LineSeries<double>
-            {
-                Name = "CPU %",
-                Values = _cpuHistory,
-                Fill = new SolidColorPaint(new SKColor(57, 197, 187, 45)),
-                Stroke = new SolidColorPaint(new SKColor(57, 197, 187, 255), 2.5f),
-                GeometrySize = 0,
-                LineSmoothness = 0.4
-            },
-            new LineSeries<double>
-            {
-                Name = "RAM %",
-                Values = _ramHistory,
-                Fill = new SolidColorPaint(new SKColor(225, 40, 133, 35)),
-                Stroke = new SolidColorPaint(new SKColor(225, 40, 133, 255), 2.5f),
-                GeometrySize = 0,
-                LineSmoothness = 0.4
-            }
-        ];
-
-        NetworkSeries =
-        [
-            new LineSeries<double>
-            {
-                Name = "Down (Mbps)",
-                Values = _netDownHistory,
-                Fill = new SolidColorPaint(new SKColor(126, 200, 227, 40)),
-                Stroke = new SolidColorPaint(new SKColor(126, 200, 227, 255), 2.2f),
-                GeometrySize = 0,
-                LineSmoothness = 0.4
-            },
-            new LineSeries<double>
-            {
-                Name = "Up (Mbps)",
-                Values = _netUpHistory,
-                Fill = null,
-                Stroke = new SolidColorPaint(new SKColor(255, 107, 157, 230), 2.0f),
-                GeometrySize = 0,
-                LineSmoothness = 0.4
-            }
-        ];
-
-        PercentYAxes =
-        [
-            new Axis
-            {
-                MinLimit = 0,
-                MaxLimit = 100,
-                LabelsPaint = new SolidColorPaint(new SKColor(168, 196, 204, 220)),
-                SeparatorsPaint = new SolidColorPaint(new SKColor(57, 197, 187, 35))
-            }
-        ];
-
-        NetworkYAxes =
-        [
-            new Axis
-            {
-                MinLimit = 0,
-                LabelsPaint = new SolidColorPaint(new SKColor(168, 196, 204, 220)),
-                SeparatorsPaint = new SolidColorPaint(new SKColor(126, 200, 227, 35))
-            }
-        ];
-
-        HiddenXAxes =
-        [
-            new Axis
-            {
-                IsVisible = false
-            }
-        ];
 
         IsPawnIoInstalled = _monitorService.IsPawnIoInstalled;
     }
 
-    public ISeries[] CpuRamSeries { get; }
-    public ISeries[] NetworkSeries { get; }
-    public Axis[] PercentYAxes { get; }
-    public Axis[] NetworkYAxes { get; }
-    public Axis[] HiddenXAxes { get; }
+    public ObservableCollection<double> CpuHistory { get; } = [];
+    public ObservableCollection<double> RamHistory { get; } = [];
+    public ObservableCollection<double> NetDownHistory { get; } = [];
+    public ObservableCollection<double> NetUpHistory { get; } = [];
 
     public ObservableCollection<DiskMetric> Disks { get; } = [];
     public ObservableCollection<ProcessMetric> TopProcesses { get; } = [];
@@ -306,10 +223,10 @@ public sealed partial class MonitorViewModel : ObservableObject
         NetworkDownLabel = $"{snap.NetworkDownMbps:F2} Mbps";
         NetworkUpLabel = $"{snap.NetworkUpMbps:F2} Mbps";
 
-        PushPoint(_cpuHistory, CpuUsagePercent);
-        PushPoint(_ramHistory, RamUsagePercent);
-        PushPoint(_netDownHistory, Math.Round(snap.NetworkDownMbps, 2));
-        PushPoint(_netUpHistory, Math.Round(snap.NetworkUpMbps, 2));
+        PushPoint(CpuHistory, CpuUsagePercent);
+        PushPoint(RamHistory, RamUsagePercent);
+        PushPoint(NetDownHistory, Math.Round(snap.NetworkDownMbps, 2));
+        PushPoint(NetUpHistory, Math.Round(snap.NetworkUpMbps, 2));
 
         Disks.Clear();
         foreach (var d in snap.Disks)

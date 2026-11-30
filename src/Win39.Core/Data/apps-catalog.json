@@ -1,362 +1,834 @@
-[
-  {
-    "Id": "Mozilla.Firefox",
-    "Name": "Mozilla Firefox",
-    "Category": "Browsers",
-    "DescriptionPt": "Navegador rápido e focado em privacidade de código aberto.",
-    "DescriptionEn": "Fast, privacy-focused open-source web browser.",
-    "Presets": ["Essential", "Dev"]
-  },
-  {
-    "Id": "Google.Chrome",
-    "Name": "Google Chrome",
-    "Category": "Browsers",
-    "DescriptionPt": "Navegador web rápido e amplamente compatível do Google.",
-    "DescriptionEn": "Fast and widely compatible web browser by Google.",
-    "Presets": ["Essential"]
-  },
-  {
-    "Id": "Brave.Brave",
-    "Name": "Brave Browser",
-    "Category": "Browsers",
-    "DescriptionPt": "Navegador Chromium com bloqueador de anúncios e rastreadores integrado.",
-    "DescriptionEn": "Chromium browser with built-in ad and tracker blocking.",
-    "Presets": []
-  },
-  {
-    "Id": "Vivaldi.Vivaldi",
-    "Name": "Vivaldi",
-    "Category": "Browsers",
-    "DescriptionPt": "Navegador altamente personalizável para usuários avançados.",
-    "DescriptionEn": "Highly customizable browser built for power users.",
-    "Presets": []
-  },
-  {
-    "Id": "Zen-Team.Zen-Browser",
-    "Name": "Zen Browser",
-    "Category": "Browsers",
-    "DescriptionPt": "Navegador moderno baseado em Firefox focado em produtividade e calma.",
-    "DescriptionEn": "Modern Firefox-based browser focused on calm productivity.",
-    "Presets": []
-  },
-  {
-    "Id": "Microsoft.VisualStudioCode",
-    "Name": "Visual Studio Code",
-    "Category": "Development",
-    "DescriptionPt": "Editor de código leve e extensível da Microsoft.",
-    "DescriptionEn": "Lightweight and extensible code editor by Microsoft.",
-    "Presets": ["Dev"]
-  },
-  {
-    "Id": "Git.Git",
-    "Name": "Git",
-    "Category": "Development",
-    "DescriptionPt": "Sistema de controle de versão distribuído essencial para desenvolvimento.",
-    "DescriptionEn": "Essential distributed version control system for developers.",
-    "Presets": ["Dev"]
-  },
-  {
-    "Id": "Microsoft.WindowsTerminal",
-    "Name": "Windows Terminal",
-    "Category": "Development",
-    "DescriptionPt": "Terminal moderno com abas, GPU e suporte a múltiplos shells.",
-    "DescriptionEn": "Modern tabbed terminal with GPU acceleration and multi-shell support.",
-    "Presets": ["Essential", "Dev"]
-  },
-  {
-    "Id": "Microsoft.PowerShell",
-    "Name": "PowerShell 7",
-    "Category": "Development",
-    "DescriptionPt": "Shell de linha de comando moderno e multiplataforma da Microsoft.",
-    "DescriptionEn": "Modern cross-platform command-line shell and scripting language.",
-    "Presets": ["Dev"]
-  },
-  {
-    "Id": "OpenJS.NodeJS.LTS",
-    "Name": "Node.js LTS",
-    "Category": "Development",
-    "DescriptionPt": "Runtime JavaScript de suporte prolongado para web e automação.",
-    "DescriptionEn": "Long-term support JavaScript runtime for web and tooling.",
-    "Presets": ["Dev"]
-  },
-  {
-    "Id": "Python.Python.3.12",
-    "Name": "Python 3.12",
-    "Category": "Development",
-    "DescriptionPt": "Linguagem versátil para automação, IA, ciência de dados e web.",
-    "DescriptionEn": "Versatile language for automation, AI, data science, and web.",
-    "Presets": ["Dev"]
-  },
-  {
-    "Id": "Docker.DockerDesktop",
-    "Name": "Docker Desktop",
-    "Category": "Development",
-    "DescriptionPt": "Ambiente completo para criar e executar contêineres no Windows.",
-    "DescriptionEn": "Complete environment to build and run containers on Windows.",
-    "Presets": ["Dev"]
-  },
-  {
-    "Id": "GitHub.cli",
-    "Name": "GitHub CLI",
-    "Category": "Development",
-    "DescriptionPt": "Interface oficial de linha de comando do GitHub.",
-    "DescriptionEn": "Official GitHub command-line tool for PRs, issues, and repos.",
-    "Presets": ["Dev"]
-  },
-  {
-    "Id": "Notepad++.Notepad++",
-    "Name": "Notepad++",
-    "Category": "Development",
-    "DescriptionPt": "Editor de texto e código rápido com destaque de sintaxe.",
-    "DescriptionEn": "Fast text and source code editor with syntax highlighting.",
-    "Presets": ["Essential", "Dev"]
-  },
-  {
-    "Id": "Postman.Postman",
-    "Name": "Postman",
-    "Category": "Development",
-    "DescriptionPt": "Plataforma para testar, depurar e documentar APIs.",
-    "DescriptionEn": "API platform for testing, debugging, and documenting endpoints.",
-    "Presets": []
-  },
-  {
-    "Id": "Valve.Steam",
-    "Name": "Steam",
-    "Category": "Gaming",
-    "DescriptionPt": "Principal plataforma e loja de jogos para PC.",
-    "DescriptionEn": "Leading PC gaming platform and digital storefront.",
-    "Presets": ["Gamer"]
-  },
-  {
-    "Id": "EpicGames.EpicGamesLauncher",
-    "Name": "Epic Games Launcher",
-    "Category": "Gaming",
-    "DescriptionPt": "Loja e inicializador oficial da Epic Games e Unreal Engine.",
-    "DescriptionEn": "Official storefront and launcher for Epic Games titles.",
-    "Presets": ["Gamer"]
-  },
-  {
-    "Id": "GOG.Galaxy",
-    "Name": "GOG Galaxy",
-    "Category": "Gaming",
-    "DescriptionPt": "Cliente de jogos sem DRM com biblioteca unificada.",
-    "DescriptionEn": "DRM-free game client with unified library management.",
-    "Presets": []
-  },
-  {
-    "Id": "Playnite.Playnite",
-    "Name": "Playnite",
-    "Category": "Gaming",
-    "DescriptionPt": "Gerenciador de biblioteca de jogos de código aberto para PC e emuladores.",
-    "DescriptionEn": "Open-source game library manager for PC stores and emulators.",
-    "Presets": ["Gamer"]
-  },
-  {
-    "Id": "HeroicGamesLauncher.HeroicGamesLauncher",
-    "Name": "Heroic Games Launcher",
-    "Category": "Gaming",
-    "DescriptionPt": "Launcher leve de código aberto para Epic, GOG e Amazon Games.",
-    "DescriptionEn": "Lightweight open-source launcher for Epic, GOG, and Amazon Games.",
-    "Presets": []
-  },
-  {
-    "Id": "Guru3D.Afterburner",
-    "Name": "MSI Afterburner",
-    "Category": "Gaming",
-    "DescriptionPt": "Monitoramento de FPS, temperatura e ajuste de GPU em tempo real.",
-    "DescriptionEn": "Real-time GPU tuning, temperature, and FPS overlay utility.",
-    "Presets": ["Gamer"]
-  },
-  {
-    "Id": "VideoLAN.VLC",
-    "Name": "VLC Media Player",
-    "Category": "Media",
-    "DescriptionPt": "Reprodutor multimídia de código aberto que toca praticamente qualquer formato.",
-    "DescriptionEn": "Open-source media player supporting almost every audio and video format.",
-    "Presets": ["Essential"]
-  },
-  {
-    "Id": "OBSProject.OBSStudio",
-    "Name": "OBS Studio",
-    "Category": "Media",
-    "DescriptionPt": "Software gratuito e profissional para gravação de tela e transmissões ao vivo.",
-    "DescriptionEn": "Free, open-source software for screen recording and live streaming.",
-    "Presets": ["Gamer"]
-  },
-  {
-    "Id": "Spotify.Spotify",
-    "Name": "Spotify",
-    "Category": "Media",
-    "DescriptionPt": "Serviço de streaming de músicas e podcasts.",
-    "DescriptionEn": "Music and podcast streaming desktop client.",
-    "Presets": ["Essential", "Gamer"]
-  },
-  {
-    "Id": "Audacity.Audacity",
-    "Name": "Audacity",
-    "Category": "Media",
-    "DescriptionPt": "Editor e gravador de áudio multipista gratuito.",
-    "DescriptionEn": "Free multi-track audio editor and recorder.",
-    "Presets": []
-  },
-  {
-    "Id": "GIMP.GIMP",
-    "Name": "GIMP",
-    "Category": "Media",
-    "DescriptionPt": "Editor avançado de imagens e manipulação gráfica de código aberto.",
-    "DescriptionEn": "Open-source raster graphics and image manipulation editor.",
-    "Presets": []
-  },
-  {
-    "Id": "HandBrake.HandBrake",
-    "Name": "HandBrake",
-    "Category": "Media",
-    "DescriptionPt": "Conversor e compressor de vídeos de código aberto.",
-    "DescriptionEn": "Open-source video transcoder and compressor.",
-    "Presets": []
-  },
-  {
-    "Id": "ImageGlass.ImageGlass",
-    "Name": "ImageGlass",
-    "Category": "Media",
-    "DescriptionPt": "Visualizador de imagens moderno, leve e compatível com WebP, SVG e RAW.",
-    "DescriptionEn": "Modern lightweight image viewer supporting WebP, SVG, and RAW.",
-    "Presets": []
-  },
-  {
-    "Id": "7zip.7zip",
-    "Name": "7-Zip",
-    "Category": "Utilities",
-    "DescriptionPt": "Compactador de arquivos rápido com alta taxa de compressão.",
-    "DescriptionEn": "Fast open-source file archiver with high compression ratio.",
-    "Presets": ["Essential", "Gamer", "Dev"]
-  },
-  {
-    "Id": "Microsoft.PowerToys",
-    "Name": "Microsoft PowerToys",
-    "Category": "Utilities",
-    "DescriptionPt": "Conjunto oficial de utilitários para produtividade avançada no Windows 11.",
-    "DescriptionEn": "Official suite of productivity utilities for Windows 11 power users.",
-    "Presets": ["Essential", "Dev"]
-  },
-  {
-    "Id": "voidtools.Everything",
-    "Name": "Everything",
-    "Category": "Utilities",
-    "DescriptionPt": "Busca instantânea de arquivos e pastas no Windows por nome.",
-    "DescriptionEn": "Instantaneous filename search utility for Windows.",
-    "Presets": ["Essential", "Dev"]
-  },
-  {
-    "Id": "ShareX.ShareX",
-    "Name": "ShareX",
-    "Category": "Utilities",
-    "DescriptionPt": "Ferramenta avançada de captura de tela, GIFs e compartilhamento.",
-    "DescriptionEn": "Advanced screen capture, recording, and productivity tool.",
-    "Presets": ["Essential"]
-  },
-  {
-    "Id": "AntibodySoftware.WizTree",
-    "Name": "WizTree",
-    "Category": "Utilities",
-    "DescriptionPt": "Analisador ultrarrápido de espaço em disco que lê a MFT diretamente.",
-    "DescriptionEn": "Ultra-fast disk space analyzer that reads NTFS MFT directly.",
-    "Presets": ["Essential"]
-  },
-  {
-    "Id": "REALiX.HWiNFO",
-    "Name": "HWiNFO",
-    "Category": "Utilities",
-    "DescriptionPt": "Diagnóstico detalhado de hardware e sensores de temperatura.",
-    "DescriptionEn": "Comprehensive hardware analysis and real-time sensor monitoring.",
-    "Presets": ["Gamer"]
-  },
-  {
-    "Id": "CPUID.CPU-Z",
-    "Name": "CPU-Z",
-    "Category": "Utilities",
-    "DescriptionPt": "Informações detalhadas sobre processador, placa-mãe e memória RAM.",
-    "DescriptionEn": "Detailed system information for CPU, motherboard, and RAM.",
-    "Presets": []
-  },
-  {
-    "Id": "Bitwarden.Bitwarden",
-    "Name": "Bitwarden",
-    "Category": "Utilities",
-    "DescriptionPt": "Gerenciador de senhas seguro e de código aberto.",
-    "DescriptionEn": "Secure open-source password manager.",
-    "Presets": []
-  },
-  {
-    "Id": "QL-Win.QuickLook",
-    "Name": "QuickLook",
-    "Category": "Utilities",
-    "DescriptionPt": "Pré-visualização instantânea de arquivos ao pressionar a barra de espaço.",
-    "DescriptionEn": "Instant file preview by pressing the spacebar in Explorer.",
-    "Presets": []
-  },
-  {
-    "Id": "Discord.Discord",
-    "Name": "Discord",
-    "Category": "Communication",
-    "DescriptionPt": "Chat por voz, vídeo e texto para comunidades e jogos.",
-    "DescriptionEn": "Voice, video, and text chat for communities and gaming.",
-    "Presets": ["Essential", "Gamer"]
-  },
-  {
-    "Id": "Telegram.TelegramDesktop",
-    "Name": "Telegram Desktop",
-    "Category": "Communication",
-    "DescriptionPt": "Mensageiro rápido sincronizado na nuvem para desktop.",
-    "DescriptionEn": "Fast cloud-synced desktop messaging application.",
-    "Presets": []
-  },
-  {
-    "Id": "SlackTechnologies.Slack",
-    "Name": "Slack",
-    "Category": "Communication",
-    "DescriptionPt": "Plataforma de comunicação e colaboração para equipes.",
-    "DescriptionEn": "Team messaging and collaboration workspace client.",
-    "Presets": []
-  },
-  {
-    "Id": "Zoom.Zoom",
-    "Name": "Zoom Workplace",
-    "Category": "Communication",
-    "DescriptionPt": "Videoconferências e reuniões online em alta definição.",
-    "DescriptionEn": "HD video conferencing and online meeting client.",
-    "Presets": []
-  },
-  {
-    "Id": "Microsoft.VCRedist.2015+.x64",
-    "Name": "Visual C++ 2015-2022 Redistributable (x64)",
-    "Category": "Runtimes",
-    "DescriptionPt": "Bibliotecas C++ essenciais exigidas por jogos e aplicativos Windows.",
-    "DescriptionEn": "Essential C++ runtime libraries required by games and Windows apps.",
-    "Presets": ["Essential", "Gamer", "Dev"]
-  },
-  {
-    "Id": "Microsoft.VCRedist.2015+.x86",
-    "Name": "Visual C++ 2015-2022 Redistributable (x86)",
-    "Category": "Runtimes",
-    "DescriptionPt": "Bibliotecas C++ 32-bit necessárias para jogos e apps legados.",
-    "DescriptionEn": "32-bit C++ runtime libraries needed by legacy apps and games.",
-    "Presets": ["Gamer"]
-  },
-  {
-    "Id": "Microsoft.DotNet.DesktopRuntime.8",
-    "Name": ".NET 8 Desktop Runtime",
-    "Category": "Runtimes",
-    "DescriptionPt": "Runtime oficial para executar aplicativos WPF e WinForms em .NET 8.",
-    "DescriptionEn": "Official runtime for running .NET 8 WPF and WinForms apps.",
-    "Presets": ["Essential", "Dev"]
-  },
-  {
-    "Id": "Microsoft.DirectX",
-    "Name": "DirectX End-User Runtime",
-    "Category": "Runtimes",
-    "DescriptionPt": "Componentes DirectX legados frequentemente exigidos por jogos no Windows.",
-    "DescriptionEn": "Legacy DirectX runtime components required by many PC games.",
-    "Presets": ["Gamer"]
-  }
+﻿[
+    {
+        "Id":  "Mozilla.Firefox",
+        "Name":  "Mozilla Firefox",
+        "Category":  "Browsers",
+        "DescriptionPt":  "Navegador rÃ¡pido e focado em privacidade de cÃ³digo aberto.",
+        "DescriptionEn":  "Fast, privacy-focused open-source web browser.",
+        "Presets":  [
+                        "Essential",
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Google.Chrome",
+        "Name":  "Google Chrome",
+        "Category":  "Browsers",
+        "DescriptionPt":  "Navegador web rÃ¡pido e amplamente compatÃ­vel do Google.",
+        "DescriptionEn":  "Fast and widely compatible web browser by Google.",
+        "Presets":  [
+                        "Essential"
+                    ]
+    },
+    {
+        "Id":  "Brave.Brave",
+        "Name":  "Brave Browser",
+        "Category":  "Browsers",
+        "DescriptionPt":  "Navegador Chromium com bloqueador de anÃºncios e rastreadores integrado.",
+        "DescriptionEn":  "Chromium browser with built-in ad and tracker blocking.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Vivaldi.Vivaldi",
+        "Name":  "Vivaldi",
+        "Category":  "Browsers",
+        "DescriptionPt":  "Navegador altamente personalizÃ¡vel para usuÃ¡rios avanÃ§ados.",
+        "DescriptionEn":  "Highly customizable browser built for power users.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Zen-Team.Zen-Browser",
+        "Name":  "Zen Browser",
+        "Category":  "Browsers",
+        "DescriptionPt":  "Navegador moderno baseado em Firefox focado em produtividade e calma.",
+        "DescriptionEn":  "Modern Firefox-based browser focused on calm productivity.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Microsoft.VisualStudioCode",
+        "Name":  "Visual Studio Code",
+        "Category":  "Development",
+        "DescriptionPt":  "Editor de cÃ³digo leve e extensÃ­vel da Microsoft.",
+        "DescriptionEn":  "Lightweight and extensible code editor by Microsoft.",
+        "Presets":  [
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Git.Git",
+        "Name":  "Git",
+        "Category":  "Development",
+        "DescriptionPt":  "Sistema de controle de versÃ£o distribuÃ­do essencial para desenvolvimento.",
+        "DescriptionEn":  "Essential distributed version control system for developers.",
+        "Presets":  [
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Microsoft.WindowsTerminal",
+        "Name":  "Windows Terminal",
+        "Category":  "Development",
+        "DescriptionPt":  "Terminal moderno com abas, GPU e suporte a mÃºltiplos shells.",
+        "DescriptionEn":  "Modern tabbed terminal with GPU acceleration and multi-shell support.",
+        "Presets":  [
+                        "Essential",
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Microsoft.PowerShell",
+        "Name":  "PowerShell 7",
+        "Category":  "Development",
+        "DescriptionPt":  "Shell de linha de comando moderno e multiplataforma da Microsoft.",
+        "DescriptionEn":  "Modern cross-platform command-line shell and scripting language.",
+        "Presets":  [
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "OpenJS.NodeJS.LTS",
+        "Name":  "Node.js LTS",
+        "Category":  "Development",
+        "DescriptionPt":  "Runtime JavaScript de suporte prolongado para web e automaÃ§Ã£o.",
+        "DescriptionEn":  "Long-term support JavaScript runtime for web and tooling.",
+        "Presets":  [
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Python.Python.3.12",
+        "Name":  "Python 3.12",
+        "Category":  "Development",
+        "DescriptionPt":  "Linguagem versÃ¡til para automaÃ§Ã£o, IA, ciÃªncia de dados e web.",
+        "DescriptionEn":  "Versatile language for automation, AI, data science, and web.",
+        "Presets":  [
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Docker.DockerDesktop",
+        "Name":  "Docker Desktop",
+        "Category":  "Development",
+        "DescriptionPt":  "Ambiente completo para criar e executar contÃªineres no Windows.",
+        "DescriptionEn":  "Complete environment to build and run containers on Windows.",
+        "Presets":  [
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "GitHub.cli",
+        "Name":  "GitHub CLI",
+        "Category":  "Development",
+        "DescriptionPt":  "Interface oficial de linha de comando do GitHub.",
+        "DescriptionEn":  "Official GitHub command-line tool for PRs, issues, and repos.",
+        "Presets":  [
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Notepad++.Notepad++",
+        "Name":  "Notepad++",
+        "Category":  "Development",
+        "DescriptionPt":  "Editor de texto e cÃ³digo rÃ¡pido com destaque de sintaxe.",
+        "DescriptionEn":  "Fast text and source code editor with syntax highlighting.",
+        "Presets":  [
+                        "Essential",
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Postman.Postman",
+        "Name":  "Postman",
+        "Category":  "Development",
+        "DescriptionPt":  "Plataforma para testar, depurar e documentar APIs.",
+        "DescriptionEn":  "API platform for testing, debugging, and documenting endpoints.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Valve.Steam",
+        "Name":  "Steam",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Principal plataforma e loja de jogos para PC.",
+        "DescriptionEn":  "Leading PC gaming platform and digital storefront.",
+        "Presets":  [
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "EpicGames.EpicGamesLauncher",
+        "Name":  "Epic Games Launcher",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Loja e inicializador oficial da Epic Games e Unreal Engine.",
+        "DescriptionEn":  "Official storefront and launcher for Epic Games titles.",
+        "Presets":  [
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "GOG.Galaxy",
+        "Name":  "GOG Galaxy",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Cliente de jogos sem DRM com biblioteca unificada.",
+        "DescriptionEn":  "DRM-free game client with unified library management.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Playnite.Playnite",
+        "Name":  "Playnite",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Gerenciador de biblioteca de jogos de cÃ³digo aberto para PC e emuladores.",
+        "DescriptionEn":  "Open-source game library manager for PC stores and emulators.",
+        "Presets":  [
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "HeroicGamesLauncher.HeroicGamesLauncher",
+        "Name":  "Heroic Games Launcher",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Launcher leve de cÃ³digo aberto para Epic, GOG e Amazon Games.",
+        "DescriptionEn":  "Lightweight open-source launcher for Epic, GOG, and Amazon Games.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Guru3D.Afterburner",
+        "Name":  "MSI Afterburner",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Monitoramento de FPS, temperatura e ajuste de GPU em tempo real.",
+        "DescriptionEn":  "Real-time GPU tuning, temperature, and FPS overlay utility.",
+        "Presets":  [
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "VideoLAN.VLC",
+        "Name":  "VLC Media Player",
+        "Category":  "Media",
+        "DescriptionPt":  "Reprodutor multimÃ­dia de cÃ³digo aberto que toca praticamente qualquer formato.",
+        "DescriptionEn":  "Open-source media player supporting almost every audio and video format.",
+        "Presets":  [
+                        "Essential"
+                    ]
+    },
+    {
+        "Id":  "OBSProject.OBSStudio",
+        "Name":  "OBS Studio",
+        "Category":  "Media",
+        "DescriptionPt":  "Software gratuito e profissional para gravaÃ§Ã£o de tela e transmissÃµes ao vivo.",
+        "DescriptionEn":  "Free, open-source software for screen recording and live streaming.",
+        "Presets":  [
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "Spotify.Spotify",
+        "Name":  "Spotify",
+        "Category":  "Media",
+        "DescriptionPt":  "ServiÃ§o de streaming de mÃºsicas e podcasts.",
+        "DescriptionEn":  "Music and podcast streaming desktop client.",
+        "Presets":  [
+                        "Essential",
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "Audacity.Audacity",
+        "Name":  "Audacity",
+        "Category":  "Media",
+        "DescriptionPt":  "Editor e gravador de Ã¡udio multipista gratuito.",
+        "DescriptionEn":  "Free multi-track audio editor and recorder.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "GIMP.GIMP",
+        "Name":  "GIMP",
+        "Category":  "Media",
+        "DescriptionPt":  "Editor avanÃ§ado de imagens e manipulaÃ§Ã£o grÃ¡fica de cÃ³digo aberto.",
+        "DescriptionEn":  "Open-source raster graphics and image manipulation editor.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "HandBrake.HandBrake",
+        "Name":  "HandBrake",
+        "Category":  "Media",
+        "DescriptionPt":  "Conversor e compressor de vÃ­deos de cÃ³digo aberto.",
+        "DescriptionEn":  "Open-source video transcoder and compressor.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "ImageGlass.ImageGlass",
+        "Name":  "ImageGlass",
+        "Category":  "Media",
+        "DescriptionPt":  "Visualizador de imagens moderno, leve e compatÃ­vel com WebP, SVG e RAW.",
+        "DescriptionEn":  "Modern lightweight image viewer supporting WebP, SVG, and RAW.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "7zip.7zip",
+        "Name":  "7-Zip",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Compactador de arquivos rÃ¡pido com alta taxa de compressÃ£o.",
+        "DescriptionEn":  "Fast open-source file archiver with high compression ratio.",
+        "Presets":  [
+                        "Essential",
+                        "Gamer",
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Microsoft.PowerToys",
+        "Name":  "Microsoft PowerToys",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Conjunto oficial de utilitÃ¡rios para produtividade avanÃ§ada no Windows 11.",
+        "DescriptionEn":  "Official suite of productivity utilities for Windows 11 power users.",
+        "Presets":  [
+                        "Essential",
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "voidtools.Everything",
+        "Name":  "Everything",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Busca instantÃ¢nea de arquivos e pastas no Windows por nome.",
+        "DescriptionEn":  "Instantaneous filename search utility for Windows.",
+        "Presets":  [
+                        "Essential",
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "ShareX.ShareX",
+        "Name":  "ShareX",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Ferramenta avanÃ§ada de captura de tela, GIFs e compartilhamento.",
+        "DescriptionEn":  "Advanced screen capture, recording, and productivity tool.",
+        "Presets":  [
+                        "Essential"
+                    ]
+    },
+    {
+        "Id":  "AntibodySoftware.WizTree",
+        "Name":  "WizTree",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Analisador ultrarrÃ¡pido de espaÃ§o em disco que lÃª a MFT diretamente.",
+        "DescriptionEn":  "Ultra-fast disk space analyzer that reads NTFS MFT directly.",
+        "Presets":  [
+                        "Essential"
+                    ]
+    },
+    {
+        "Id":  "REALiX.HWiNFO",
+        "Name":  "HWiNFO",
+        "Category":  "Utilities",
+        "DescriptionPt":  "DiagnÃ³stico detalhado de hardware e sensores de temperatura.",
+        "DescriptionEn":  "Comprehensive hardware analysis and real-time sensor monitoring.",
+        "Presets":  [
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "CPUID.CPU-Z",
+        "Name":  "CPU-Z",
+        "Category":  "Utilities",
+        "DescriptionPt":  "InformaÃ§Ãµes detalhadas sobre processador, placa-mÃ£e e memÃ³ria RAM.",
+        "DescriptionEn":  "Detailed system information for CPU, motherboard, and RAM.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Bitwarden.Bitwarden",
+        "Name":  "Bitwarden",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Gerenciador de senhas seguro e de cÃ³digo aberto.",
+        "DescriptionEn":  "Secure open-source password manager.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "QL-Win.QuickLook",
+        "Name":  "QuickLook",
+        "Category":  "Utilities",
+        "DescriptionPt":  "PrÃ©-visualizaÃ§Ã£o instantÃ¢nea de arquivos ao pressionar a barra de espaÃ§o.",
+        "DescriptionEn":  "Instant file preview by pressing the spacebar in Explorer.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Discord.Discord",
+        "Name":  "Discord",
+        "Category":  "Communication",
+        "DescriptionPt":  "Chat por voz, vÃ­deo e texto para comunidades e jogos.",
+        "DescriptionEn":  "Voice, video, and text chat for communities and gaming.",
+        "Presets":  [
+                        "Essential",
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "Telegram.TelegramDesktop",
+        "Name":  "Telegram Desktop",
+        "Category":  "Communication",
+        "DescriptionPt":  "Mensageiro rÃ¡pido sincronizado na nuvem para desktop.",
+        "DescriptionEn":  "Fast cloud-synced desktop messaging application.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "SlackTechnologies.Slack",
+        "Name":  "Slack",
+        "Category":  "Communication",
+        "DescriptionPt":  "Plataforma de comunicaÃ§Ã£o e colaboraÃ§Ã£o para equipes.",
+        "DescriptionEn":  "Team messaging and collaboration workspace client.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Zoom.Zoom",
+        "Name":  "Zoom Workplace",
+        "Category":  "Communication",
+        "DescriptionPt":  "VideoconferÃªncias e reuniÃµes online em alta definiÃ§Ã£o.",
+        "DescriptionEn":  "HD video conferencing and online meeting client.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Microsoft.VCRedist.2015+.x64",
+        "Name":  "Visual C++ 2015-2022 Redistributable (x64)",
+        "Category":  "Runtimes",
+        "DescriptionPt":  "Bibliotecas C++ essenciais exigidas por jogos e aplicativos Windows.",
+        "DescriptionEn":  "Essential C++ runtime libraries required by games and Windows apps.",
+        "Presets":  [
+                        "Essential",
+                        "Gamer",
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Microsoft.VCRedist.2015+.x86",
+        "Name":  "Visual C++ 2015-2022 Redistributable (x86)",
+        "Category":  "Runtimes",
+        "DescriptionPt":  "Bibliotecas C++ 32-bit necessÃ¡rias para jogos e apps legados.",
+        "DescriptionEn":  "32-bit C++ runtime libraries needed by legacy apps and games.",
+        "Presets":  [
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "Microsoft.DotNet.DesktopRuntime.8",
+        "Name":  ".NET 8 Desktop Runtime",
+        "Category":  "Runtimes",
+        "DescriptionPt":  "Runtime oficial para executar aplicativos WPF e WinForms em .NET 8.",
+        "DescriptionEn":  "Official runtime for running .NET 8 WPF and WinForms apps.",
+        "Presets":  [
+                        "Essential",
+                        "Dev"
+                    ]
+    },
+    {
+        "Id":  "Microsoft.DirectX",
+        "Name":  "DirectX End-User Runtime",
+        "Category":  "Runtimes",
+        "DescriptionPt":  "Componentes DirectX legados frequentemente exigidos por jogos no Windows.",
+        "DescriptionEn":  "Legacy DirectX runtime components required by many PC games.",
+        "Presets":  [
+                        "Gamer"
+                    ]
+    },
+    {
+        "Id":  "Opera.OperaGX",
+        "Name":  "Opera GX",
+        "Category":  "Browsers",
+        "DescriptionPt":  "Navegador gamer com limitadores de CPU, RAM e rede integrados.",
+        "DescriptionEn":  "Gaming browser with built-in CPU, RAM, and network limiters.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "TorProject.TorBrowser",
+        "Name":  "Tor Browser",
+        "Category":  "Browsers",
+        "DescriptionPt":  "Navegador focado em anonimato e navegaÃ§Ã£o privada pela rede Tor.",
+        "DescriptionEn":  "Privacy-focused browser for anonymous browsing over the Tor network.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Neovim.Neovim",
+        "Name":  "Neovim",
+        "Category":  "Development",
+        "DescriptionPt":  "Editor de texto extensÃ­vel em terminal com suporte nativo a LSP e Lua.",
+        "DescriptionEn":  "Hyperextensible terminal text editor with built-in LSP and Lua.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "JetBrains.Toolbox",
+        "Name":  "JetBrains Toolbox",
+        "Category":  "Development",
+        "DescriptionPt":  "Gerenciador oficial de IDEs JetBrains (Rider, IntelliJ, PyCharm, WebStorm).",
+        "DescriptionEn":  "Official manager for JetBrains IDEs (Rider, IntelliJ, PyCharm, WebStorm).",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "DBeaver.DBeaver.Community",
+        "Name":  "DBeaver Community",
+        "Category":  "Development",
+        "DescriptionPt":  "Cliente universal de bancos de dados SQL (PostgreSQL, MySQL, SQLite, SQL Server).",
+        "DescriptionEn":  "Universal SQL database client (PostgreSQL, MySQL, SQLite, SQL Server).",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Insomnia.Insomnia",
+        "Name":  "Insomnia",
+        "Category":  "Development",
+        "DescriptionPt":  "Cliente leve para testar APIs REST, GraphQL e gRPC.",
+        "DescriptionEn":  "Lightweight API client for testing REST, GraphQL, and gRPC.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Rustlang.Rustup",
+        "Name":  "Rustup (Rust Toolchain)",
+        "Category":  "Development",
+        "DescriptionPt":  "Instalador oficial da toolchain Rust e gerenciador Cargo.",
+        "DescriptionEn":  "Official Rust toolchain installer and Cargo package manager.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "GoLang.Go",
+        "Name":  "Go (Golang)",
+        "Category":  "Development",
+        "DescriptionPt":  "Linguagem de programaÃ§Ã£o Go e ferramentas oficiais de compilaÃ§Ã£o.",
+        "DescriptionEn":  "Go programming language and official build toolchain.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Oven-sh.Bun",
+        "Name":  "Bun",
+        "Category":  "Development",
+        "DescriptionPt":  "Runtime JavaScript/TypeScript ultrarrÃ¡pido com bundler e gerenciador de pacotes.",
+        "DescriptionEn":  "All-in-one fast JavaScript/TypeScript runtime, bundler, and package manager.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Google.AndroidStudio",
+        "Name":  "Android Studio",
+        "Category":  "Development",
+        "DescriptionPt":  "IDE oficial para desenvolvimento Android com emulador integrado.",
+        "DescriptionEn":  "Official IDE for Android app development with built-in emulator.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "SublimeHQ.SublimeText.4",
+        "Name":  "Sublime Text 4",
+        "Category":  "Development",
+        "DescriptionPt":  "Editor de cÃ³digo ultraleve e instantÃ¢neo para arquivos grandes.",
+        "DescriptionEn":  "Ultra-fast, lightweight code editor for large files.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "ElectronicArts.EADesktop",
+        "Name":  "EA App",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Launcher oficial de jogos da Electronic Arts no PC.",
+        "DescriptionEn":  "Official Electronic Arts PC gaming launcher.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Ubisoft.Connect",
+        "Name":  "Ubisoft Connect",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Launcher e plataforma social para jogos da Ubisoft.",
+        "DescriptionEn":  "Official Ubisoft PC launcher and gaming platform.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Blizzard.BattleNet",
+        "Name":  "Battle.net",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Launcher oficial da Blizzard (Overwatch, Diablo, World of Warcraft).",
+        "DescriptionEn":  "Official Blizzard launcher (Overwatch, Diablo, World of Warcraft).",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "PrismLauncher.PrismLauncher",
+        "Name":  "Prism Launcher",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Launcher open-source avanÃ§ado para instÃ¢ncias e mods de Minecraft.",
+        "DescriptionEn":  "Advanced open-source Minecraft launcher with modpack support.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Libretro.RetroArch",
+        "Name":  "RetroArch",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Frontend multiplataforma open-source para emulaÃ§Ã£o de consoles clÃ¡ssicos.",
+        "DescriptionEn":  "Open-source frontend for retro console emulators and game engines.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Parsec.Parsec",
+        "Name":  "Parsec",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Streaming de Ã¡rea de trabalho e jogos remotos com latÃªncia ultrabaixa.",
+        "DescriptionEn":  "Ultra-low latency remote desktop and co-op game streaming.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "MoonlightGameStreamingProject.Moonlight",
+        "Name":  "Moonlight",
+        "Category":  "Gaming",
+        "DescriptionPt":  "Cliente open-source para streaming de jogos via Sunshine / GameStream.",
+        "DescriptionEn":  "Open-source game streaming client for Sunshine / GameStream hosts.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "KDE.Krita",
+        "Name":  "Krita",
+        "Category":  "Media",
+        "DescriptionPt":  "Software gratuito e profissional para pintura digital, ilustraÃ§Ã£o e mangÃ¡.",
+        "DescriptionEn":  "Free professional digital painting and illustration studio.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Inkscape.Inkscape",
+        "Name":  "Inkscape",
+        "Category":  "Media",
+        "DescriptionPt":  "Editor profissional open-source de grÃ¡ficos vetoriais SVG.",
+        "DescriptionEn":  "Professional open-source SVG vector graphics editor.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "KDE.Kdenlive",
+        "Name":  "Kdenlive",
+        "Category":  "Media",
+        "DescriptionPt":  "Editor de vÃ­deo nÃ£o-linear open-source rico em efeitos e faixas mÃºltiplas.",
+        "DescriptionEn":  "Feature-rich open-source non-linear video editor.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "AIMP.AIMP",
+        "Name":  "AIMP",
+        "Category":  "Media",
+        "DescriptionPt":  "Player de mÃºsica leve com suporte a FLAC, skins e equalizador de 20 bandas.",
+        "DescriptionEn":  "Lightweight audio player supporting FLAC, skins, and 20-band EQ.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "TechPowerUp.GPU-Z",
+        "Name":  "GPU-Z",
+        "Category":  "Utilities",
+        "DescriptionPt":  "UtilitÃ¡rio leve com detalhes tÃ©cnicos, BIOS e sensores da placa de vÃ­deo.",
+        "DescriptionEn":  "Lightweight utility displaying detailed GPU specs, BIOS, and sensors.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "CrystalDewWorld.CrystalDiskInfo",
+        "Name":  "CrystalDiskInfo",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Monitor de saÃºde S.M.A.R.T., temperatura e desgaste de SSDs NVMe e HDs.",
+        "DescriptionEn":  "S.M.A.R.T. health, temperature, and wear monitor for NVMe SSDs and HDDs.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "LocalSend.LocalSend",
+        "Name":  "LocalSend",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Envie arquivos entre PC, Android e iPhone pela rede local (estilo AirDrop).",
+        "DescriptionEn":  "Cross-platform local network file sharing (AirDrop alternative).",
+        "Presets":  [
+                        "Essential"
+                    ]
+    },
+    {
+        "Id":  "M2Team.NanaZip",
+        "Name":  "NanaZip",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Fork moderno do 7-Zip com menu de contexto nativo do Windows 11.",
+        "DescriptionEn":  "Modern 7-Zip fork with native Windows 11 context menu integration.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Rufus.Rufus",
+        "Name":  "Rufus",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Criador rÃ¡pido de pendrives bootÃ¡veis de Windows 11 e Linux.",
+        "DescriptionEn":  "Fast bootable USB drive creator for Windows 11 and Linux ISOs.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "File-New-Project.EarTrumpet",
+        "Name":  "EarTrumpet",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Mixer de volume avanÃ§ado por aplicativo na bandeja do Windows 11.",
+        "DescriptionEn":  "Powerful per-app volume control mixer for Windows 11.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Tailscale.Tailscale",
+        "Name":  "Tailscale",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Rede VPN mesh baseada em WireGuard para conectar seus dispositivos facilmente.",
+        "DescriptionEn":  "Zero-config WireGuard mesh VPN to securely connect your devices.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Cloudflare.Warp",
+        "Name":  "Cloudflare WARP",
+        "Category":  "Utilities",
+        "DescriptionPt":  "DNS 1.1.1.1 criptografado e tÃºnel de rede rÃ¡pido da Cloudflare.",
+        "DescriptionEn":  "Encrypted 1.1.1.1 DNS and fast private network tunnel by Cloudflare.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "RustDesk.RustDesk",
+        "Name":  "RustDesk",
+        "Category":  "Utilities",
+        "DescriptionPt":  "Acesso remoto open-source rÃ¡pido (alternativa gratuita ao AnyDesk/TeamViewer).",
+        "DescriptionEn":  "Fast open-source remote desktop client (AnyDesk/TeamViewer alternative).",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Obsidian.Obsidian",
+        "Name":  "Obsidian",
+        "Category":  "Productivity",
+        "DescriptionPt":  "Base de conhecimento e anotaÃ§Ãµes em Markdown locais com grafo de links.",
+        "DescriptionEn":  "Local-first Markdown note-taking and knowledge base app.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "Notion.Notion",
+        "Name":  "Notion",
+        "Category":  "Productivity",
+        "DescriptionPt":  "Workspace tudo-em-um para documentos, wikis e gestÃ£o de projetos.",
+        "DescriptionEn":  "All-in-one workspace for docs, wikis, and project management.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "TheDocumentFoundation.LibreOffice",
+        "Name":  "LibreOffice",
+        "Category":  "Productivity",
+        "DescriptionPt":  "SuÃ­te office gratuita e open-source compatÃ­vel com Word, Excel e PowerPoint.",
+        "DescriptionEn":  "Free open-source office suite compatible with Word, Excel, and PowerPoint.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "SumatraPDF.SumatraPDF",
+        "Name":  "SumatraPDF",
+        "Category":  "Productivity",
+        "DescriptionPt":  "Leitor ultraleve e instantÃ¢neo de PDF, ePub, MOBI e CBZ/CBR.",
+        "DescriptionEn":  "Ultra-lightweight instant reader for PDF, ePub, MOBI, and CBZ/CBR.",
+        "Presets":  [
+                        "Essential"
+                    ]
+    },
+    {
+        "Id":  "OpenWhisperSystems.Signal",
+        "Name":  "Signal",
+        "Category":  "Communication",
+        "DescriptionPt":  "Mensageiro open-source com criptografia de ponta a ponta focada em privacidade.",
+        "DescriptionEn":  "Privacy-focused open-source end-to-end encrypted messenger.",
+        "Presets":  [
+
+                    ]
+    },
+    {
+        "Id":  "EclipseAdoptium.Temurin.21.JDK",
+        "Name":  "Java 21 (Eclipse Temurin JDK)",
+        "Category":  "Runtimes",
+        "DescriptionPt":  "DistribuiÃ§Ã£o OpenJDK 21 LTS oficial para jogos (Minecraft) e desenvolvimento.",
+        "DescriptionEn":  "Official OpenJDK 21 LTS distribution for games (Minecraft) and dev.",
+        "Presets":  [
+
+                    ]
+    }
 ]

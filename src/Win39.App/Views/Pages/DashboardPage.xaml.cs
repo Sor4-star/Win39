@@ -6,8 +6,6 @@ namespace Win39.App.Views.Pages;
 
 public partial class DashboardPage : UserControl
 {
-    private bool _loadedOnce;
-
     public DashboardPage()
     {
         InitializeComponent();
@@ -15,10 +13,17 @@ public partial class DashboardPage : UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (!_loadedOnce && DataContext is DashboardViewModel vm)
+        if (DataContext is DashboardViewModel vm)
         {
-            _loadedOnce = true;
-            _ = vm.RefreshCommand.ExecuteAsync(null);
+            vm.StartLiveUpdates();
+        }
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is DashboardViewModel vm)
+        {
+            vm.StopLiveUpdates();
         }
     }
 }

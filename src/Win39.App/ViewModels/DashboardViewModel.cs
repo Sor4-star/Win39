@@ -1,5 +1,7 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Win39.Core.Models;
@@ -15,6 +17,9 @@ public sealed partial class DashboardViewModel : ObservableObject
     private readonly ExplorerService _explorerService;
     private readonly AppPaths _appPaths;
     private readonly ILogService _log;
+
+    private CancellationTokenSource? _liveCts;
+    private bool _inventoryLoaded;
 
     public DashboardViewModel(
         HardwareMonitorService monitorService,
@@ -78,6 +83,97 @@ public sealed partial class DashboardViewModel : ObservableObject
     [ObservableProperty]
     private string _dataRootPath = string.Empty;
 
+    public void StartLiveUpdates()
+    {
+        if (_liveCts is not null)
+        {
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _liveCts = cts;
+        _ = RunLiveLoopAsync(cts.Token);
+    }
+
+    public void StopLiveUpdates()
+    {
+        var cts = Interlocked.Exchange(ref _liveCts, null);
+        if (cts is null)
+        {
+            return;
+        }
+
+        try
+        {
+            cts.Cancel();
+        }
+        finally
+        {
+            cts.Dispose();
+        }
+    }
+
+    private async Task RunLiveLoopAsync(CancellationToken ct)
+    {
+        if (!_inventoryLoaded)
+        {
+            await RefreshAsync();
+        }
+        else
+        {
+            await SampleMetricsOnlyAsync(ct);
+        }
+
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                await SampleMetricsOnlyAsync(ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected when leaving DashboardPage.
+        }
+    }
+
+    private async Task SampleMetricsOnlyAsync(CancellationToken ct)
+    {
+        try
+        {
+            var snap = await _monitorService.SampleAsync(ct);
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher is null || dispatcher.CheckAccess())
+            {
+                ApplySnapshot(snap);
+            }
+            else
+            {
+                await dispatcher.InvokeAsync(() => ApplySnapshot(snap));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Ignored.
+        }
+        catch (Exception ex)
+        {
+            _log.Warn(nameof(DashboardViewModel), $"Dashboard live sample error: {ex.Message}");
+        }
+    }
+
+    private void ApplySnapshot(HardwareSnapshot snap)
+    {
+        CpuUsagePercent = Math.Round(snap.CpuUsagePercent, 1);
+        RamUsagePercent = snap.RamTotalGb > 0
+            ? Math.Round((snap.RamUsedGb / snap.RamTotalGb) * 100.0, 1)
+            : 0;
+        RamUsageLabel = $"{snap.RamUsedGb:F1} / {snap.RamTotalGb:F1} GB";
+        NetworkLabel = $"↓ {snap.NetworkDownMbps:F1} Mbps  ↑ {snap.NetworkUpMbps:F1} Mbps";
+        SensorModeLabel = snap.ModeLabel;
+    }
+
     [RelayCommand]
     public async Task RefreshAsync()
     {
@@ -95,6 +191,7 @@ public sealed partial class DashboardViewModel : ObservableObject
 
             var inv = invTask.Result;
             var snap = snapTask.Result;
+            _inventoryLoaded = true;
 
             CpuSummary = inv.Cpu;
             GpuSummary = inv.Gpu;
@@ -102,13 +199,7 @@ public sealed partial class DashboardViewModel : ObservableObject
             OsSummary = inv.OsBuild;
             MotherboardSummary = inv.Motherboard;
 
-            CpuUsagePercent = Math.Round(snap.CpuUsagePercent, 1);
-            RamUsagePercent = snap.RamTotalGb > 0
-                ? Math.Round((snap.RamUsedGb / snap.RamTotalGb) * 100.0, 1)
-                : 0;
-            RamUsageLabel = $"{snap.RamUsedGb:F1} / {snap.RamTotalGb:F1} GB";
-            NetworkLabel = $"↓ {snap.NetworkDownMbps:F1} Mbps  ↑ {snap.NetworkUpMbps:F1} Mbps";
-            SensorModeLabel = snap.ModeLabel;
+            ApplySnapshot(snap);
         }
         catch (Exception ex)
         {

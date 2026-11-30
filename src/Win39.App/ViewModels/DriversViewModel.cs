@@ -137,7 +137,24 @@ public sealed partial class DriversViewModel : ObservableObject
                 .Select(d => d.Name)
                 .ToArray();
 
-            var recs = _gpuAdvisor.AnalyzeAdapters(displayAdapters);
+            var platformDevices = devices
+                .Where(d =>
+                    string.Equals(d.DeviceClass, "Processor", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(d.DeviceClass, "System", StringComparison.OrdinalIgnoreCase))
+                .Select(d => d.Name)
+                .ToArray();
+
+            var motherboardVendor = devices
+                .Where(d => string.Equals(d.DeviceClass, "System", StringComparison.OrdinalIgnoreCase) &&
+                            !string.IsNullOrWhiteSpace(d.Manufacturer) &&
+                            !d.Manufacturer.Contains("Microsoft", StringComparison.OrdinalIgnoreCase) &&
+                            !d.Manufacturer.Contains("Standard", StringComparison.OrdinalIgnoreCase))
+                .Select(d => d.Manufacturer)
+                .FirstOrDefault();
+
+            var recs = _gpuAdvisor.AnalyzeAdapters(displayAdapters)
+                .Concat(_gpuAdvisor.AnalyzeChipsetAndPlatform(platformDevices, motherboardVendor))
+                .ToList();
             GpuRecommendations.Clear();
             foreach (var rec in recs)
             {

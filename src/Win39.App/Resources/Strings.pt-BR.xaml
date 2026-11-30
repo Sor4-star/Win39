@@ -166,4 +166,14 @@
     <sys:String x:Key="AdvancedLabel">Avançado</sys:String>
     <sys:String x:Key="LogConsoleTitle">Console de Logs</sys:String>
 
+    <!-- YASB Manager & Theme Gallery -->
+    <sys:String x:Key="TabYasbThemes">YASB &amp; Temas</sys:String>
+    <sys:String x:Key="YasbManagerTitle">YASB — Yet Another Status Bar</sys:String>
+    <sys:String x:Key="BtnInstallYasb">Instalar YASB</sys:String>
+    <sys:String x:Key="BtnRestartYasb">Iniciar / Reiniciar YASB</sys:String>
+    <sys:String x:Key="BtnOpenYasbFolder">Abrir Pasta .config\yasb</sys:String>
+    <sys:String x:Key="BtnRestoreYasbBackup">Restaurar Backup</sys:String>
+    <sys:String x:Key="BtnLoadYasbThemes">Carregar Temas do GitHub</sys:String>
+    <sys:String x:Key="BtnApplyYasbTheme">Aplicar Tema</sys:String>
+
 </ResourceDictionary>

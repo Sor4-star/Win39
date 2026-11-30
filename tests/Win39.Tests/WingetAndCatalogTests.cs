@@ -53,6 +53,7 @@ public sealed class WingetAndCatalogTests
             "Media",
             "Utilities",
             "Communication",
+            "Productivity",
             "Runtimes"
         ];
 
