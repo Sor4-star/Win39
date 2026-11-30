@@ -38,7 +38,7 @@
                                     Cursor="Hand"
                                     Background="Transparent"
                                     BorderThickness="0"
-                                    Command="{Binding DataContext.ApplySkinCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    Command="{Binding DataContext.ApplySkinCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}">
                                 <Border Padding="12"
                                         CornerRadius="12"

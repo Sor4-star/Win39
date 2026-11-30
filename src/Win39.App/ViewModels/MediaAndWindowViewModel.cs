@@ -15,21 +15,30 @@ public sealed partial class MediaAndWindowViewModel : ObservableObject
     private readonly MediaSearchService _mediaSearch;
     private readonly WindowModService _windowMod;
     private readonly SystemIconService _iconService;
+    private readonly WallpaperService _wallpaperService;
+    private readonly AppPaths _paths;
     private readonly ILogService _log;
 
     public MediaAndWindowViewModel(
         MediaSearchService mediaSearch,
         WindowModService windowMod,
         SystemIconService iconService,
+        WallpaperService wallpaperService,
+        AppPaths paths,
         ILogService log)
     {
         _mediaSearch = mediaSearch;
         _windowMod = windowMod;
         _iconService = iconService;
+        _wallpaperService = wallpaperService;
+        _paths = paths;
         _log = log;
 
         LoadWindowState();
     }
+
+    public AppPaths Paths => _paths;
+    public ILogService Log => _log;
 
     public ObservableCollection<MediaSearchResult> MediaResults { get; } = [];
 
@@ -52,7 +61,10 @@ public sealed partial class MediaAndWindowViewModel : ObservableObject
     private string _mediaQuery = "hatsune miku";
 
     [ObservableProperty]
-    private string _tenorApiKey = string.Empty;
+    private string _lastCapturedMediaPath = string.Empty;
+
+    [ObservableProperty]
+    private string _lastCapturedFileName = string.Empty;
 
     // Window Mods
     [ObservableProperty]
@@ -107,7 +119,7 @@ public sealed partial class MediaAndWindowViewModel : ObservableObject
         {
             var results = SelectedMediaCategory switch
             {
-                "GIFs" => await _mediaSearch.SearchGifsAsync(MediaQuery, TenorApiKey),
+                "GIFs" => await _mediaSearch.SearchGifsAsync(MediaQuery, null),
                 "Images" => await _mediaSearch.SearchImagesAsync(MediaQuery),
                 "Audio" => await _mediaSearch.SearchAudioAsync(MediaQuery),
                 "Cursors" => await _mediaSearch.SearchCursorPacksAsync(MediaQuery),
@@ -194,6 +206,53 @@ public sealed partial class MediaAndWindowViewModel : ObservableObject
     [RelayCommand]
     private void OpenMediaPage(string? url) => OpenUrl(url);
 
+    public void OnMediaCaptured(string localFilePath)
+    {
+        LastCapturedMediaPath = localFilePath;
+        LastCapturedFileName = Path.GetFileName(localFilePath);
+        StatusMessage = $"Captured '{LastCapturedFileName}' in Win39 media folder!";
+    }
+
+    [RelayCommand]
+    private void SetCapturedAsDesktop()
+    {
+        if (string.IsNullOrWhiteSpace(LastCapturedMediaPath) || !File.Exists(LastCapturedMediaPath)) return;
+        try
+        {
+            var ok = _wallpaperService.ApplyWallpaper(LastCapturedMediaPath);
+            StatusMessage = ok ? $"Applied '{LastCapturedFileName}' as Desktop wallpaper!" : "Could not apply captured file as wallpaper.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private void SetCapturedAsStartLogo()
+    {
+        if (string.IsNullOrWhiteSpace(LastCapturedMediaPath) || !File.Exists(LastCapturedMediaPath)) return;
+        try
+        {
+            var (staged, _) = _iconService.StageStartButtonMedia(LastCapturedMediaPath);
+            var applied = _iconService.ApplyStartButtonToWindhawk(staged);
+            StatusMessage = applied
+                ? $"Applied '{LastCapturedFileName}' as Start Button logo in Windhawk!"
+                : $"Staged '{LastCapturedFileName}' for Windhawk Taskbar Styler!";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = ex.Message;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenCapturedFile()
+    {
+        if (string.IsNullOrWhiteSpace(LastCapturedMediaPath) || !File.Exists(LastCapturedMediaPath)) return;
+        OpenUrl(LastCapturedMediaPath);
+    }
+
     [RelayCommand]
     private void OpenDownloadsFolder()
     {
@@ -223,8 +282,8 @@ public sealed partial class MediaAndWindowViewModel : ObservableObject
     {
         try
         {
-            _windowMod.ApplyDwmAccentColor(CustomAccentHex, ColorOnTitleBars);
-            StatusMessage = $"Applied Windows DWM accent color {CustomAccentHex}!";
+            var count = _windowMod.ApplyDwmAccentColor(CustomAccentHex, ColorOnTitleBars);
+            StatusMessage = $"Applied Windows DWM accent color {CustomAccentHex} (updated {count} open window(s))!";
         }
         catch (Exception ex)
         {
@@ -238,6 +297,10 @@ public sealed partial class MediaAndWindowViewModel : ObservableObject
         try
         {
             _windowMod.ApplyNativeWindowSettings(ColorOnTitleBars, NativeTransparency, DisableAeroShake, SnapLayoutsEnabled);
+            if (ColorOnTitleBars)
+            {
+                _windowMod.ApplyDwmAccentColor(CustomAccentHex, true);
+            }
             StatusMessage = "Applied Windows 11 DWM & Window settings!";
         }
         catch (Exception ex)
@@ -251,22 +314,26 @@ public sealed partial class MediaAndWindowViewModel : ObservableObject
     {
         try
         {
+            var borderHex = ColorOnTitleBars ? CustomAccentHex : null;
+            var liveCount = _windowMod.ApplyLiveDwmToAllOpenWindows(SelectedBackdrop, SelectedCorner, SelectedTitleBarColor, borderHex);
+            _windowMod.StartLiveDwmEnforcer(SelectedBackdrop, SelectedCorner, SelectedTitleBarColor, borderHex);
+
             _windowMod.ApplyMicaForEveryoneConfig(SelectedBackdrop, SelectedCorner, SelectedTitleBarColor);
             var restarted = _windowMod.RestartMicaForEveryone();
             IsMicaInstalled = restarted || _windowMod.ReadCurrentState().IsMicaForEveryoneInstalled;
-            StatusMessage = restarted
-                ? $"Applied MicaForEveryone ({SelectedBackdrop} / {SelectedCorner}) and restarted!"
-                : $"Saved MicaForEveryone.conf ({SelectedBackdrop} / {SelectedCorner}) — install MicaForEveryone to activate.";
+            StatusMessage = $"Applied DWM ({SelectedBackdrop} / {SelectedCorner}) to {liveCount} open window(s)" +
+                            (restarted ? " + MicaForEveryone active!" : " (auto-applying to new windows while Win39 runs).");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"MicaForEveryone error: {ex.Message}";
+            StatusMessage = $"Window DWM error: {ex.Message}";
         }
     }
 
     [RelayCommand]
     private void RestoreMicaConfig()
     {
+        var count = _windowMod.ResetAllOpenWindowsToDefault();
         var ok = _windowMod.RestoreMicaForEveryoneConfig();
         if (ok)
         {
@@ -274,9 +341,17 @@ public sealed partial class MediaAndWindowViewModel : ObservableObject
             LoadWindowState();
         }
 
-        StatusMessage = ok
-            ? "Restored original MicaForEveryone.conf."
-            : "No MicaForEveryone backup found.";
+        StatusMessage = $"Reset DWM corners/backdrop on {count} open window(s)" +
+                        (ok ? " and restored MicaForEveryone.conf." : ".");
+    }
+
+    [RelayCommand]
+    private void OpenMicaApp()
+    {
+        if (!_windowMod.OpenMicaForEveryoneApp())
+        {
+            StatusMessage = "MicaForEveryone executable not found — install it first.";
+        }
     }
 
     [RelayCommand]

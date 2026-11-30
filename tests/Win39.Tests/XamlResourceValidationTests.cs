@@ -78,6 +78,53 @@ public sealed class XamlResourceValidationTests
             string.Join(Environment.NewLine, invalidSymbols));
     }
 
+    [Fact]
+    public void NoViewsUseAmbiguousAncestorUserControl()
+    {
+        var repoRoot = FindRepoRoot();
+        var viewsDir = Path.Combine(repoRoot, "src", "Win39.App", "Views");
+        var xamlFiles = Directory.GetFiles(viewsDir, "*.xaml", SearchOption.AllDirectories);
+
+        Assert.NotEmpty(xamlFiles);
+
+        var violations = new List<string>();
+        foreach (var file in xamlFiles)
+        {
+            var content = File.ReadAllText(file);
+            if (content.Contains("AncestorType=UserControl", StringComparison.OrdinalIgnoreCase))
+            {
+                violations.Add(Path.GetRelativePath(repoRoot, file));
+            }
+        }
+
+        Assert.True(
+            violations.Count == 0,
+            "Views must not use AncestorType=UserControl (GlassCard is a UserControl and shadows Page DataContext):" +
+            Environment.NewLine + string.Join(Environment.NewLine, violations));
+    }
+
+    [Fact]
+    public void LocalizedStringDictionaries_HaveExactKeyParity()
+    {
+        var repoRoot = FindRepoRoot();
+        var resDir = Path.Combine(repoRoot, "src", "Win39.App", "Resources");
+        var ptFile = Path.Combine(resDir, "Strings.pt-BR.xaml");
+        var enFile = Path.Combine(resDir, "Strings.en-US.xaml");
+
+        var ptKeys = ResourceKeyDefRegex.Matches(File.ReadAllText(ptFile))
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+        var enKeys = ResourceKeyDefRegex.Matches(File.ReadAllText(enFile))
+            .Select(m => m.Groups[1].Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+        var missingInEn = ptKeys.Except(enKeys).ToArray();
+        var missingInPt = enKeys.Except(ptKeys).ToArray();
+
+        Assert.True(missingInEn.Length == 0, "Keys in pt-BR missing from en-US: " + string.Join(", ", missingInEn));
+        Assert.True(missingInPt.Length == 0, "Keys in en-US missing from pt-BR: " + string.Join(", ", missingInPt));
+    }
+
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

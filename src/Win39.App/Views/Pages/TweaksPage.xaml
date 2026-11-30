@@ -86,7 +86,7 @@
                                             Padding="10,4"
                                             FontSize="12"
                                             Visibility="{Binding IsReversible, Converter={StaticResource BoolToVis}}"
-                                            Command="{Binding DataContext.RevertTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            Command="{Binding DataContext.RevertTweakCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             CommandParameter="{Binding}" />
                                 </StackPanel>
 

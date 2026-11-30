@@ -236,4 +236,30 @@
     <sys:String x:Key="SnapLayoutsLabel">Ativar Snap Layouts ao passar o mouse no botão Maximizar</sys:String>
     <sys:String x:Key="DisableAeroShakeLabel">Desativar Aero Shake (minimizar outras janelas ao chacoalhar)</sys:String>
 
+    <!-- Contextual Media Browser & Wallpaper Studio -->
+    <sys:String x:Key="WebViewMediaHint">Dica: clique com o botão direito em qualquer imagem ou GIF → "✨ Usar / Baixar no Win39", ou clique no botão Download do site!</sys:String>
+    <sys:String x:Key="BtnSearchOnlineStartLogo">🌐 Buscar GIF / Imagem (Tenor / Pinterest)</sys:String>
+    <sys:String x:Key="BtnSearchOnlineShort">🌐 Buscar</sys:String>
+    <sys:String x:Key="BtnSearchAnimatedOnline">🌐 Buscar Animado (MoeWalls)</sys:String>
+    <sys:String x:Key="BtnSearchCursor">🌐 Buscar Cursor</sys:String>
+    <sys:String x:Key="BtnSearchSound">🌐 Buscar Som</sys:String>
+    <sys:String x:Key="BtnOpenMicaApp">Abrir MicaForEveryone</sys:String>
+
+    <sys:String x:Key="TabWallpaperStudio">Estúdio Wallpaper</sys:String>
+    <sys:String x:Key="StudioCreatorTitle">Criador de Wallpapers (1080p / 1440p / 4K)</sys:String>
+    <sys:String x:Key="StudioExportDesktop">Criar &amp; Aplicar Desktop</sys:String>
+    <sys:String x:Key="StudioExportLockScreen">Criar &amp; Tela de Bloqueio</sys:String>
+    <sys:String x:Key="StudioExportUpload">Criar &amp; Upload (Catbox)</sys:String>
+    <sys:String x:Key="StudioSavePng">Salvar PNG</sys:String>
+    <sys:String x:Key="StudioThemeLabel">Preset de Cores</sys:String>
+    <sys:String x:Key="StudioResolutionLabel">Resolução</sys:String>
+    <sys:String x:Key="StudioPickBg">Imagem de Fundo</sys:String>
+    <sys:String x:Key="StudioPickOverlay">Personagem / PNG</sys:String>
+    <sys:String x:Key="StudioBlurDimLabel">Desfoque &amp; Escurecimento do Fundo</sys:String>
+    <sys:String x:Key="StudioOverlayAdjustLabel">Tamanho &amp; Posição Horizontal do PNG</sys:String>
+    <sys:String x:Key="StudioTitleLabel">Texto / Marca d'Água</sys:String>
+    <sys:String x:Key="StudioCyberGridLabel">Mostrar grade Cyber/Miku sutil</sys:String>
+    <sys:String x:Key="StudioLibraryTitle">Biblioteca Local &amp; Upload na Nuvem</sys:String>
+    <sys:String x:Key="StudioImportLocal">Importar Arquivo</sys:String>
+
 </ResourceDictionary>

@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
 using Win39.App.Resources;
+using Win39.App.Views.Dialogs;
 using Win39.Core.Services.Personalization;
 using Win39.Core.Services.System;
 
@@ -260,18 +261,41 @@ public sealed partial class AestheticsViewModel : ObservableObject
 
         try
         {
-            var storedPath = dialog.FileName.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)
-                ? _iconService.ApplyIconFromIcoFile(targetVm.Id, dialog.FileName)
-                : _iconService.ApplyIconFromPngBytes(targetVm.Id, EncodeImageToSquarePng(dialog.FileName, 256));
-
-            targetVm.CurrentIconPath = storedPath;
-            StatusMessage = $"Updated icon for '{targetVm.Name}'!";
+            ApplyIconFile(targetVm, dialog.FileName);
         }
         catch (Exception ex)
         {
             _log.Error(nameof(AestheticsViewModel), $"Failed to apply icon for '{targetVm.Id}'.", ex);
             StatusMessage = $"Icon error: {ex.Message}";
         }
+    }
+
+    [RelayCommand]
+    private void BrowseAndApplyIcon(SystemIconTargetVm? targetVm)
+    {
+        if (targetVm is null) return;
+        var path = MediaPickerWindow.PickOnline(_paths, _log, $"Buscar Ícone — {targetVm.Name}", "pinterest", "hatsune miku icon");
+        if (string.IsNullOrWhiteSpace(path)) return;
+
+        try
+        {
+            ApplyIconFile(targetVm, path);
+        }
+        catch (Exception ex)
+        {
+            _log.Error(nameof(AestheticsViewModel), $"Failed to apply online icon for '{targetVm.Id}'.", ex);
+            StatusMessage = $"Icon error: {ex.Message}";
+        }
+    }
+
+    private void ApplyIconFile(SystemIconTargetVm targetVm, string filePath)
+    {
+        var storedPath = filePath.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)
+            ? _iconService.ApplyIconFromIcoFile(targetVm.Id, filePath)
+            : _iconService.ApplyIconFromPngBytes(targetVm.Id, EncodeImageToSquarePng(filePath, 256));
+
+        targetVm.CurrentIconPath = storedPath;
+        StatusMessage = $"Updated icon for '{targetVm.Name}'!";
     }
 
     [RelayCommand]
@@ -307,6 +331,28 @@ public sealed partial class AestheticsViewModel : ObservableObject
             StartLogoPath = stored;
             WindhawkStartSnippet = snippet;
             StatusMessage = "Start button image/GIF ready! Click 'Apply directly to Windhawk' or copy the JSON.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Start logo error: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void BrowseStartLogoOnline()
+    {
+        var path = MediaPickerWindow.PickOnline(_paths, _log, "Buscar Logo / GIF (Tenor / Pinterest)", "tenor", "hatsune miku");
+        if (string.IsNullOrWhiteSpace(path)) return;
+
+        try
+        {
+            var (stored, snippet) = _iconService.StageStartButtonMedia(path);
+            StartLogoPath = stored;
+            WindhawkStartSnippet = snippet;
+            var modInstalled = _iconService.ApplyStartButtonToWindhawk(stored);
+            StatusMessage = modInstalled
+                ? "Downloaded & applied Start button logo directly to Windhawk!"
+                : "Downloaded & staged Start button logo for Windhawk Taskbar Styler!";
         }
         catch (Exception ex)
         {
@@ -466,6 +512,27 @@ public sealed partial class AestheticsViewModel : ObservableObject
             SaveImageAsBmp(dialog.FileName, bmpPath, 120);
             OemLogoPath = bmpPath;
             StatusMessage = $"OEM logo prepared at {bmpPath}. Click 'Apply' to save.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Logo conversion error: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void BrowseOemLogoOnline()
+    {
+        var path = MediaPickerWindow.PickOnline(_paths, _log, "Buscar Logo OEM (Pinterest)", "pinterest", "hatsune miku logo");
+        if (string.IsNullOrWhiteSpace(path)) return;
+
+        try
+        {
+            var iconsDir = Path.Combine(_paths.DataRoot, "icons");
+            Directory.CreateDirectory(iconsDir);
+            var bmpPath = Path.Combine(iconsDir, "oem-logo.bmp");
+            SaveImageAsBmp(path, bmpPath, 120);
+            OemLogoPath = bmpPath;
+            StatusMessage = $"OEM logo downloaded & prepared at {bmpPath}. Click 'Apply' to save.";
         }
         catch (Exception ex)
         {
@@ -637,6 +704,31 @@ public sealed partial class AestheticsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task BrowseAnimatedWallpaperOnlineAsync()
+    {
+        var path = MediaPickerWindow.PickOnline(_paths, _log, "Buscar Wallpaper Animado (MoeWalls)", "moewalls", "hatsune miku");
+        if (string.IsNullOrWhiteSpace(path)) return;
+
+        IsBusy = true;
+        try
+        {
+            var ok = await _wallpaperService.ApplyAnimatedWallpaperWithLivelyAsync(path);
+            IsLivelyInstalled = _wallpaperService.IsLivelyInstalled();
+            StatusMessage = ok
+                ? $"Animated wallpaper applied via Lively: {Path.GetFileName(path)}"
+                : $"Downloaded to {path}. Install Lively Wallpaper to set it!";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Animated wallpaper error: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
     private async Task DownloadWallpaperOnlyAsync(WallpaperItem? item)
     {
         if (item is null || IsBusy) return;
@@ -697,6 +789,26 @@ public sealed partial class AestheticsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void BrowseCursorOnline(CursorTargetVm? cursor)
+    {
+        if (cursor is null) return;
+        var picked = MediaPickerWindow.PickOnline(_paths, _log, $"Buscar Cursor — {cursor.Name}", "rwdesigner", "hatsune miku");
+        if (string.IsNullOrWhiteSpace(picked)) return;
+
+        try
+        {
+            var curFile = MediaConversionHelper.ExtractFirstCursorFromZip(picked, _cursorSoundService.CursorsDirectory);
+            var applied = _cursorSoundService.ApplyCursor(cursor.RegistryValueName, curFile);
+            cursor.CurrentPath = applied;
+            StatusMessage = $"Downloaded & applied cursor for '{cursor.Name}'!";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Cursor error: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
     private void RestoreCursor(CursorTargetVm? cursor)
     {
         if (cursor is null) return;
@@ -737,6 +849,27 @@ public sealed partial class AestheticsViewModel : ObservableObject
             sound.CurrentPath = path;
             _cursorSoundService.PlayPreviewSound(path);
             StatusMessage = $"Applied custom sound for '{sound.Name}'!";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Sound error: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void BrowseSoundOnline(SoundTargetVm? sound)
+    {
+        if (sound is null) return;
+        var picked = MediaPickerWindow.PickOnline(_paths, _log, $"Buscar Som — {sound.Name}", "myinstants", "anime notification");
+        if (string.IsNullOrWhiteSpace(picked)) return;
+
+        try
+        {
+            var wavFile = MediaConversionHelper.EnsureWavFile(picked, _cursorSoundService.SoundsDirectory);
+            var applied = _cursorSoundService.ApplySound(sound.EventKey, wavFile);
+            sound.CurrentPath = applied;
+            _cursorSoundService.PlayPreviewSound(applied);
+            StatusMessage = $"Downloaded, converted to WAV & applied for '{sound.Name}'!";
         }
         catch (Exception ex)
         {

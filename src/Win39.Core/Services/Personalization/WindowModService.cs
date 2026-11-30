@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -24,19 +25,40 @@ public sealed record WindowModState(
     string MicaTitleBarColor,
     bool IsMicaForEveryoneInstalled);
 
-public sealed class WindowModService
+public sealed class WindowModService : IDisposable
 {
     public const string MicaForEveryoneWingetId = "MicaForEveryone.MicaForEveryone";
     public const string DwmSubKey = @"Software\Microsoft\Windows\DWM";
+    public const string DesktopSubKey = @"Control Panel\Desktop";
     public const string PersonalizeSubKey = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
     public const string ExplorerAdvancedSubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
     public const string AccentSubKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent";
+
+    private const int DwmwaUseImmersiveDarkMode = 20;
+    private const int DwmwaWindowCornerPreference = 33;
+    private const int DwmwaBorderColor = 34;
+    private const int DwmwaCaptionColor = 35;
+    private const int DwmwaSystemBackdropType = 38;
+    private const int DwmColorDefault = unchecked((int)0xFFFFFFFF);
+
+    private static readonly HashSet<string> ExcludedShellClasses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Progman",
+        "WorkerW",
+        "Shell_TrayWnd",
+        "Shell_SecondaryTrayWnd",
+        "Windows.UI.Core.CoreWindow",
+        "ForegroundStaging"
+    };
 
     private readonly IRegistryAccessor _registry;
     private readonly TweakBackupStore _backupStore;
     private readonly WingetService? _winget;
     private readonly ILogService _log;
     private readonly string _micaConfigPath;
+
+    private CancellationTokenSource? _enforcerCts;
+    private bool _disposed;
 
     public WindowModService(
         IRegistryAccessor registry,
@@ -75,36 +97,179 @@ public sealed class WindowModService
             FindMicaForEveryoneExe() is not null);
     }
 
-    public void ApplyDwmAccentColor(string hexRgb, bool showOnTitleBarsAndBorders)
+    public int ApplyDwmAccentColor(string hexRgb, bool showOnTitleBarsAndBorders)
     {
         if (!TryParseRgbHex(hexRgb, out var r, out var g, out var b))
         {
             throw new ArgumentException($"Invalid RGB hex color '{hexRgb}'. Expected #RRGGBB.", nameof(hexRgb));
         }
 
+        // Disable Windows auto-colorization from wallpaper so custom accent sticks
+        WriteTrackedDword("HKCU", DesktopSubKey, "AutoColorization", 0);
+        WriteTrackedDword("HKCU", DwmSubKey, "AutoColorization", 0);
+
         // DWM AccentColor uses ABGR (0xAABBGGRR), ColorizationColor uses ARGB (0xAARRGGBB)
         var abgr = unchecked((int)(0xFF000000u | ((uint)b << 16) | ((uint)g << 8) | r));
         var argb = unchecked((int)(0xC4000000u | ((uint)r << 16) | ((uint)g << 8) | b));
+        var startMenuAbgr = BuildShadeAbgr(r, g, b, -0.35);
+        var palette = BuildAccentPalette(r, g, b);
+
+        WriteTrackedBinary("HKCU", AccentSubKey, "AccentPalette", palette);
+        WriteTrackedDword("HKCU", AccentSubKey, "StartColorMenu", startMenuAbgr);
+        WriteTrackedDword("HKCU", AccentSubKey, "AccentColorMenu", abgr);
 
         WriteTrackedDword("HKCU", DwmSubKey, "AccentColor", abgr);
         WriteTrackedDword("HKCU", DwmSubKey, "ColorizationColor", argb);
         WriteTrackedDword("HKCU", DwmSubKey, "ColorizationAfterglow", argb);
         WriteTrackedDword("HKCU", DwmSubKey, "ColorPrevalence", showOnTitleBarsAndBorders ? 1 : 0);
-        WriteTrackedDword("HKCU", AccentSubKey, "AccentColorMenu", abgr);
+        WriteTrackedDword("HKCU", PersonalizeSubKey, "ColorPrevalence", showOnTitleBarsAndBorders ? 1 : 0);
 
         BroadcastSettingChange();
-        _log.Info(nameof(WindowModService), $"Applied Windows DWM accent color {hexRgb} (TitleBars={showOnTitleBarsAndBorders}).");
+
+        // Also update live border color on open top-level windows immediately
+        var borderColorRef = showOnTitleBarsAndBorders
+            ? unchecked((int)((uint)r | ((uint)g << 8) | ((uint)b << 16)))
+            : DwmColorDefault;
+
+        var updated = ApplyAttributeToOpenTopLevelWindows(hwnd =>
+        {
+            var color = borderColorRef;
+            return DwmSetWindowAttribute(hwnd, DwmwaBorderColor, ref color, sizeof(int)) == 0;
+        });
+
+        _log.Info(nameof(WindowModService), $"Applied Windows 11 DWM accent {hexRgb} (TitleBars={showOnTitleBarsAndBorders}, LiveWindows={updated}).");
+        return updated;
     }
 
     public void ApplyNativeWindowSettings(bool colorOnTitleBars, bool nativeTransparency, bool disableAeroShake, bool snapLayoutsEnabled)
     {
         WriteTrackedDword("HKCU", DwmSubKey, "ColorPrevalence", colorOnTitleBars ? 1 : 0);
+        WriteTrackedDword("HKCU", PersonalizeSubKey, "ColorPrevalence", colorOnTitleBars ? 1 : 0);
         WriteTrackedDword("HKCU", PersonalizeSubKey, "EnableTransparency", nativeTransparency ? 1 : 0);
         WriteTrackedDword("HKCU", ExplorerAdvancedSubKey, "DisallowShaking", disableAeroShake ? 1 : 0);
         WriteTrackedDword("HKCU", ExplorerAdvancedSubKey, "EnableSnapBar", snapLayoutsEnabled ? 1 : 0);
 
         BroadcastSettingChange();
         _log.Info(nameof(WindowModService), "Updated native Windows 11 DWM/Window settings.");
+    }
+
+    public int ApplyLiveDwmToAllOpenWindows(string backdropType, string cornerPreference, string titleBarColor, string? borderHex = null)
+    {
+        var cornerValue = NormalizeChoice(cornerPreference, ["Default", "Square", "Rounded", "RoundedSmall"], "Rounded") switch
+        {
+            "Square" => 1,
+            "Rounded" => 2,
+            "RoundedSmall" => 3,
+            _ => 0
+        };
+
+        var backdropValue = NormalizeChoice(backdropType, ["Default", "None", "Mica", "Acrylic", "Tabbed"], "Acrylic") switch
+        {
+            "None" => 1,
+            "Mica" => 2,
+            "Acrylic" => 3,
+            "Tabbed" => 4,
+            _ => 0
+        };
+
+        int? darkModeValue = NormalizeChoice(titleBarColor, ["Default", "System", "Light", "Dark"], "Dark") switch
+        {
+            "Dark" => 1,
+            "Light" => 0,
+            _ => null
+        };
+
+        int? borderColorRef = null;
+        if (!string.IsNullOrWhiteSpace(borderHex) && TryParseRgbHex(borderHex, out var r, out var g, out var b))
+        {
+            borderColorRef = unchecked((int)((uint)r | ((uint)g << 8) | ((uint)b << 16)));
+        }
+
+        return ApplyAttributeToOpenTopLevelWindows(hwnd =>
+        {
+            var anyOk = false;
+            var corner = cornerValue;
+            if (DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref corner, sizeof(int)) == 0)
+            {
+                anyOk = true;
+            }
+
+            var backdrop = backdropValue;
+            if (DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdrop, sizeof(int)) == 0)
+            {
+                anyOk = true;
+            }
+
+            if (darkModeValue.HasValue)
+            {
+                var dark = darkModeValue.Value;
+                if (DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref dark, sizeof(int)) == 0)
+                {
+                    anyOk = true;
+                }
+            }
+
+            if (borderColorRef.HasValue)
+            {
+                var border = borderColorRef.Value;
+                if (DwmSetWindowAttribute(hwnd, DwmwaBorderColor, ref border, sizeof(int)) == 0)
+                {
+                    anyOk = true;
+                }
+            }
+
+            return anyOk;
+        });
+    }
+
+    public void StartLiveDwmEnforcer(string backdropType, string cornerPreference, string titleBarColor, string? borderHex = null)
+    {
+        StopLiveDwmEnforcer();
+        if (_disposed) return;
+
+        var cts = new CancellationTokenSource();
+        _enforcerCts = cts;
+        var token = cts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2.5));
+            try
+            {
+                while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
+                {
+                    ApplyLiveDwmToAllOpenWindows(backdropType, cornerPreference, titleBarColor, borderHex);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Stopped cleanly.
+            }
+        }, token);
+    }
+
+    public void StopLiveDwmEnforcer()
+    {
+        var cts = Interlocked.Exchange(ref _enforcerCts, null);
+        if (cts is null) return;
+        try { cts.Cancel(); }
+        finally { cts.Dispose(); }
+    }
+
+    public int ResetAllOpenWindowsToDefault()
+    {
+        StopLiveDwmEnforcer();
+        return ApplyAttributeToOpenTopLevelWindows(hwnd =>
+        {
+            var corner = 0;
+            var backdrop = 0;
+            var defColor = DwmColorDefault;
+            var ok1 = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref corner, sizeof(int)) == 0;
+            var ok2 = DwmSetWindowAttribute(hwnd, DwmwaSystemBackdropType, ref backdrop, sizeof(int)) == 0;
+            var ok3 = DwmSetWindowAttribute(hwnd, DwmwaBorderColor, ref defColor, sizeof(int)) == 0;
+            var ok4 = DwmSetWindowAttribute(hwnd, DwmwaCaptionColor, ref defColor, sizeof(int)) == 0;
+            return ok1 || ok2 || ok3 || ok4;
+        });
     }
 
     public void ApplyMicaForEveryoneConfig(string backdropType, string cornerPreference, string titleBarColor)
@@ -119,7 +284,6 @@ public sealed class WindowModService
             Directory.CreateDirectory(dir);
         }
 
-        // Backup existing MicaForEveryone.conf once
         var backupPath = _micaConfigPath + ".win39.bak";
         if (File.Exists(_micaConfigPath) && !File.Exists(backupPath))
         {
@@ -174,17 +338,20 @@ public sealed class WindowModService
 
         try
         {
-            var procs = Process.GetProcessesByName("MicaForEveryone");
-            try
+            foreach (var procName in new[] { "MicaForEveryone", "MicaForEveryone.App" })
             {
-                foreach (var p in procs)
+                var procs = Process.GetProcessesByName(procName);
+                try
                 {
-                    try { p.Kill(entireProcessTree: true); } catch { }
+                    foreach (var p in procs)
+                    {
+                        try { p.Kill(entireProcessTree: true); } catch { }
+                    }
                 }
-            }
-            finally
-            {
-                foreach (var p in procs) p.Dispose();
+                finally
+                {
+                    foreach (var p in procs) p.Dispose();
+                }
             }
 
             Process.Start(new ProcessStartInfo(exe)
@@ -192,7 +359,7 @@ public sealed class WindowModService
                 UseShellExecute = true,
                 WorkingDirectory = Path.GetDirectoryName(exe) ?? string.Empty
             });
-            _log.Info(nameof(WindowModService), "Restarted MicaForEveryone.");
+            _log.Info(nameof(WindowModService), $"Restarted MicaForEveryone ({exe}).");
             return true;
         }
         catch (Exception ex)
@@ -200,6 +367,103 @@ public sealed class WindowModService
             _log.Warn(nameof(WindowModService), $"Could not restart MicaForEveryone: {ex.Message}");
             return false;
         }
+    }
+
+    public bool OpenMicaForEveryoneApp()
+    {
+        var exe = FindMicaForEveryoneExe();
+        if (exe is null) return false;
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _log.Warn(nameof(WindowModService), $"Could not launch MicaForEveryone UI: {ex.Message}");
+            return false;
+        }
+    }
+
+    public static byte[] BuildAccentPalette(byte r, byte g, byte b)
+    {
+        // Windows 11 expects 8 RGBA entries (32 bytes) ordered lightest -> darkest, index 3 = base accent
+        double[] adjustments = [0.55, 0.35, 0.18, 0.0, -0.18, -0.35, -0.52, -0.68];
+        var palette = new byte[32];
+
+        for (var i = 0; i < 8; i++)
+        {
+            var adj = adjustments[i];
+            byte cr, cg, cb;
+            if (adj >= 0)
+            {
+                cr = (byte)Math.Clamp(Math.Round(r + ((255 - r) * adj)), 0, 255);
+                cg = (byte)Math.Clamp(Math.Round(g + ((255 - g) * adj)), 0, 255);
+                cb = (byte)Math.Clamp(Math.Round(b + ((255 - b) * adj)), 0, 255);
+            }
+            else
+            {
+                var factor = 1.0 + adj;
+                cr = (byte)Math.Clamp(Math.Round(r * factor), 0, 255);
+                cg = (byte)Math.Clamp(Math.Round(g * factor), 0, 255);
+                cb = (byte)Math.Clamp(Math.Round(b * factor), 0, 255);
+            }
+
+            var offset = i * 4;
+            palette[offset] = cr;
+            palette[offset + 1] = cg;
+            palette[offset + 2] = cb;
+            palette[offset + 3] = 0;
+        }
+
+        return palette;
+    }
+
+    private static int BuildShadeAbgr(byte r, byte g, byte b, double adjust)
+    {
+        var factor = Math.Clamp(1.0 + adjust, 0.0, 1.0);
+        var sr = (byte)Math.Clamp(Math.Round(r * factor), 0, 255);
+        var sg = (byte)Math.Clamp(Math.Round(g * factor), 0, 255);
+        var sb = (byte)Math.Clamp(Math.Round(b * factor), 0, 255);
+        return unchecked((int)(0xFF000000u | ((uint)sb << 16) | ((uint)sg << 8) | sr));
+    }
+
+    private static int ApplyAttributeToOpenTopLevelWindows(Func<IntPtr, bool> applyAction)
+    {
+        var updatedCount = 0;
+        var classBuf = new StringBuilder(128);
+
+        try
+        {
+            EnumWindows((hwnd, _) =>
+            {
+                if (!IsWindowVisible(hwnd) || GetWindowTextLengthW(hwnd) <= 0)
+                {
+                    return true;
+                }
+
+                classBuf.Clear();
+                if (GetClassNameW(hwnd, classBuf, classBuf.Capacity) > 0 &&
+                    ExcludedShellClasses.Contains(classBuf.ToString()))
+                {
+                    return true;
+                }
+
+                if (applyAction(hwnd))
+                {
+                    updatedCount++;
+                }
+
+                return true;
+            }, IntPtr.Zero);
+        }
+        catch
+        {
+            // Ignore non-interactive session enumeration errors.
+        }
+
+        return updatedCount;
     }
 
     private (string Backdrop, string Corner, string TitleBar) ParseMicaConfig()
@@ -254,6 +518,23 @@ public sealed class WindowModService
         _registry.WriteValue(hive, subKey, valueName, value, "DWord");
     }
 
+    private void WriteTrackedBinary(string hive, string subKey, string valueName, byte[] value)
+    {
+        var key = $"winmod:{hive}\\{subKey}::{valueName}";
+        var snap = _registry.ReadValue(hive, subKey, valueName);
+        _backupStore.RecordBaselineIfMissing(
+            key,
+            new TweakBaselineEntry(
+                key,
+                "Registry",
+                snap.Exists,
+                snap.Exists && snap.Value is byte[] bytes ? Convert.ToBase64String(bytes) : null,
+                "Binary",
+                DateTime.UtcNow));
+
+        _registry.WriteValue(hive, subKey, valueName, value, "Binary");
+    }
+
     private int ReadDword(string hive, string subKey, string valueName, int fallback)
     {
         var snap = _registry.ReadValue(hive, subKey, valueName);
@@ -267,7 +548,7 @@ public sealed class WindowModService
         r = g = b = 0;
         if (string.IsNullOrWhiteSpace(hex)) return false;
         var clean = hex.Trim().TrimStart('#');
-        if (clean.Length == 8) clean = clean[2..]; // Strip alpha if #AARRGGBB
+        if (clean.Length == 8) clean = clean[2..];
         if (clean.Length != 6) return false;
 
         return byte.TryParse(clean[0..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out r) &&
@@ -288,10 +569,16 @@ public sealed class WindowModService
 
     private static string? FindMicaForEveryoneExe()
     {
+        var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var windowsApps = Path.Combine(localApp, "Microsoft", "WindowsApps");
+
         var candidates = new[]
         {
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Mica For Everyone", "MicaForEveryone.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Mica For Everyone", "MicaForEveryone.exe")
+            Path.Combine(windowsApps, "mfe.exe"),
+            Path.Combine(windowsApps, "MicaForEveryone.exe"),
+            Path.Combine(pf, "Mica For Everyone", "MicaForEveryone.exe"),
+            Path.Combine(localApp, "Programs", "Mica For Everyone", "MicaForEveryone.exe")
         };
 
         foreach (var path in candidates)
@@ -307,12 +594,37 @@ public sealed class WindowModService
         try
         {
             SendMessageTimeoutW(new IntPtr(0xFFFF), 0x001A, IntPtr.Zero, "ImmersiveColorSet", 0x0002, 1000, out _);
+            SendMessageTimeoutW(new IntPtr(0xFFFF), 0x031A, IntPtr.Zero, string.Empty, 0x0002, 1000, out _); // WM_THEMECHANGED
         }
         catch
         {
             // Best-effort broadcast.
         }
     }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        StopLiveDwmEnforcer();
+    }
+
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc lpEnumFunc, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowTextLengthW(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassNameW(IntPtr hWnd, StringBuilder lpClassName, int nMaxCount);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SendMessageTimeoutW(

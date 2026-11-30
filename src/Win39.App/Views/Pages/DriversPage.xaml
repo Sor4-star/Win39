@@ -141,13 +141,13 @@
                                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Button Content="{DynamicResource BtnOpenOfficialSite}"
                                                         Style="{StaticResource Win39GlassButtonStyle}"
-                                                        Command="{Binding DataContext.OpenOfficialUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        Command="{Binding DataContext.OpenOfficialUrlCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding OfficialUrl}"
                                                         Margin="0,0,8,0" />
                                                 <Button Content="{DynamicResource BtnInstall}"
                                                         Style="{StaticResource Win39PrimaryButtonStyle}"
                                                         Visibility="{Binding HasWingetTool, Converter={StaticResource BoolToVis}}"
-                                                        Command="{Binding DataContext.InstallGpuToolCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        Command="{Binding DataContext.InstallGpuToolCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}" />
                                             </StackPanel>
                                             <StackPanel>

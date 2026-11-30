@@ -51,7 +51,7 @@
                                             <CheckBox DockPanel.Dock="Right"
                                                       IsChecked="{Binding IsEnabled}"
                                                       Style="{StaticResource Win39ToggleSwitchStyle}"
-                                                      Command="{Binding DataContext.ToggleNativeItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      Command="{Binding DataContext.ToggleNativeItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                       CommandParameter="{Binding}"
                                                       Margin="12,0,0,0" />
                                             <StackPanel>
@@ -100,21 +100,21 @@
                                                         Padding="10,5"
                                                         FontSize="12"
                                                         Margin="0,0,6,0"
-                                                        Command="{Binding DataContext.OpenGitHubCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        Command="{Binding DataContext.OpenGitHubCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding GitHubUrl}" />
                                                 <Button Content="{DynamicResource BtnInstall}"
                                                         Style="{StaticResource Win39PrimaryButtonStyle}"
                                                         Padding="12,5"
                                                         FontSize="12"
                                                         Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}"
-                                                        Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        Command="{Binding DataContext.InstallModCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}" />
                                                 <Button Content="{DynamicResource BtnUninstall}"
                                                         Style="{StaticResource Win39DangerButtonStyle}"
                                                         Padding="12,5"
                                                         FontSize="12"
                                                         Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}"
-                                                        Command="{Binding DataContext.UninstallModCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        Command="{Binding DataContext.UninstallModCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}" />
                                             </StackPanel>
 
@@ -339,8 +339,12 @@
                                             Style="{StaticResource Win39PrimaryButtonStyle}"
                                             Command="{Binding PickStartButtonMediaCommand}"
                                             Margin="0,0,8,6" />
-                                    <Button Content="{DynamicResource BtnApplyStartWindhawk}"
+                                    <Button Content="{DynamicResource BtnSearchOnlineStartLogo}"
                                             Style="{StaticResource Win39PrimaryButtonStyle}"
+                                            Command="{Binding BrowseStartLogoOnlineCommand}"
+                                            Margin="0,0,8,6" />
+                                    <Button Content="{DynamicResource BtnApplyStartWindhawk}"
+                                            Style="{StaticResource Win39GlassButtonStyle}"
                                             Command="{Binding ApplyStartLogoToWindhawkCommand}"
                                             Margin="0,0,8,6" />
                                     <Button Content="{DynamicResource BtnRevert}"
@@ -383,6 +387,13 @@
                                                 BorderThickness="0,0,0,1">
                                             <DockPanel>
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="{DynamicResource BtnSearchOnlineShort}"
+                                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                                            Padding="10,5"
+                                                            FontSize="12"
+                                                            Margin="0,0,6,0"
+                                                            Command="{Binding DataContext.BrowseAndApplyIconCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
                                                     <Button Content="{DynamicResource BtnPickIconImage}"
                                                             Style="{StaticResource Win39PrimaryButtonStyle}"
                                                             Padding="12,5"
@@ -498,11 +509,15 @@
                                 </Grid>
 
                                 <DockPanel Margin="0,0,0,10">
-                                    <Button DockPanel.Dock="Right"
-                                            Content="{DynamicResource BtnPickOemLogo}"
-                                            Style="{StaticResource Win39GlassButtonStyle}"
-                                            Command="{Binding PickOemLogoCommand}"
-                                            Margin="8,0,0,0" />
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
+                                        <Button Content="{DynamicResource BtnSearchOnlineShort}"
+                                                Style="{StaticResource Win39GlassButtonStyle}"
+                                                Command="{Binding BrowseOemLogoOnlineCommand}"
+                                                Margin="0,0,6,0" />
+                                        <Button Content="{DynamicResource BtnPickOemLogo}"
+                                                Style="{StaticResource Win39GlassButtonStyle}"
+                                                Command="{Binding PickOemLogoCommand}" />
+                                    </StackPanel>
                                     <TextBox Text="{Binding OemLogoPath, Mode=OneWay}"
                                              IsReadOnly="True"
                                              Style="{StaticResource Win39SearchBoxStyle}" />
@@ -566,7 +581,14 @@
                                     IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
                                     Padding="12,5"
                                     FontSize="12"
-                                    Margin="0,0,8,0" />
+                                    Margin="0,0,8,4" />
+                            <Button Content="{DynamicResource BtnSearchAnimatedOnline}"
+                                    Style="{StaticResource Win39GlassButtonStyle}"
+                                    Command="{Binding BrowseAnimatedWallpaperOnlineCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                    Padding="12,5"
+                                    FontSize="12"
+                                    Margin="0,0,8,4" />
                             <Button Content="{DynamicResource BtnInstallLively}"
                                     Style="{StaticResource Win39GlassButtonStyle}"
                                     Command="{Binding InstallLivelyCommand}"
@@ -574,12 +596,13 @@
                                     Visibility="{Binding IsLivelyInstalled, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}"
                                     Padding="12,5"
                                     FontSize="12"
-                                    Margin="0,0,8,0" />
+                                    Margin="0,0,8,4" />
                             <Button Content="{DynamicResource BtnRestoreLockScreen}"
                                     Style="{StaticResource Win39GlassButtonStyle}"
                                     Command="{Binding RestoreLockScreenCommand}"
                                     Padding="12,5"
-                                    FontSize="12" />
+                                    FontSize="12"
+                                    Margin="0,0,0,4" />
                         </WrapPanel>
                         <ItemsControl ItemsSource="{Binding QuickWallpaperTags}">
                             <ItemsControl.ItemsPanel>
@@ -694,6 +717,13 @@
                                         <Border Padding="8,9" BorderBrush="{DynamicResource Win39BorderBrush}" BorderThickness="0,0,0,1">
                                             <DockPanel>
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="{DynamicResource BtnSearchCursor}"
+                                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                                            Padding="10,5"
+                                                            FontSize="12"
+                                                            Margin="0,0,6,0"
+                                                            Command="{Binding DataContext.BrowseCursorOnlineCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
                                                     <Button Content="{DynamicResource BtnPickCursor}"
                                                             Style="{StaticResource Win39PrimaryButtonStyle}"
                                                             Padding="12,5"
@@ -734,6 +764,13 @@
                                                             Margin="0,0,6,0"
                                                             Command="{Binding DataContext.PreviewSoundCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                             CommandParameter="{Binding}" />
+                                                    <Button Content="{DynamicResource BtnSearchSound}"
+                                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                                            Padding="10,5"
+                                                            FontSize="12"
+                                                            Margin="0,0,6,0"
+                                                            Command="{Binding DataContext.BrowseSoundOnlineCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
                                                     <Button Content="{DynamicResource BtnPickSound}"
                                                             Style="{StaticResource Win39PrimaryButtonStyle}"
                                                             Padding="10,5"
@@ -769,118 +806,52 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!-- Tab 8: Media Hub (GIFs, Images, Audio, Cursors, Animated Wallpapers) -->
+            <!-- Tab 8: Embedded Media Browser (Tenor, Pinterest, Giphy, RW-Designer, MyInstants, MoeWalls) -->
             <TabItem Header="{DynamicResource TabMediaHub}">
-                <Grid DataContext="{Binding MediaAndWindow}" Margin="0,12,0,0">
+                <Grid Margin="0,12,0,0">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- Search Bar -->
-                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0">
-                            <ComboBox ItemsSource="{Binding MediaCategories}"
-                                      SelectedItem="{Binding SelectedMediaCategory}"
-                                      Width="165"
-                                      Margin="0,0,8,0" />
-                            <Button Content="{DynamicResource BtnSearchWallpapers}"
-                                    Style="{StaticResource Win39PrimaryButtonStyle}"
-                                    Command="{Binding SearchMediaCommand}"
-                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
-                                    Margin="0,0,8,0" />
-                            <Button Content="{DynamicResource BtnOpenWallpapersFolder}"
-                                    Style="{StaticResource Win39GlassButtonStyle}"
-                                    Command="{Binding OpenDownloadsFolderCommand}" />
-                        </StackPanel>
-                        <TextBox Text="{Binding MediaQuery, UpdateSourceTrigger=PropertyChanged}"
-                                 Style="{StaticResource Win39SearchBoxStyle}" />
-                    </DockPanel>
+                    <controls:EmbeddedMediaBrowser x:Name="MediaBrowserControl" Grid.Row="0" />
 
-                    <!-- External Portals (Tenor, Pinterest, MyInstants, RW-Designer, MoeWalls) + Optional Tenor Key -->
-                    <StackPanel Grid.Row="1" Margin="0,0,0,10">
-                        <WrapPanel Margin="0,0,0,6">
-                            <TextBlock Text="{DynamicResource ExternalSearchLabel}"
-                                       Style="{StaticResource Win39SubtitleStyle}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,8,4" />
-                            <Button Content="Tenor" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,4"
-                                    Command="{Binding OpenExternalSearchCommand}" CommandParameter="tenor" />
-                            <Button Content="Pinterest" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,4"
-                                    Command="{Binding OpenExternalSearchCommand}" CommandParameter="pinterest" />
-                            <Button Content="MyInstants" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,4"
-                                    Command="{Binding OpenExternalSearchCommand}" CommandParameter="myinstants" />
-                            <Button Content="RW-Designer" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,4"
-                                    Command="{Binding OpenExternalSearchCommand}" CommandParameter="rwdesigner" />
-                            <Button Content="MoeWalls" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,4"
-                                    Command="{Binding OpenExternalSearchCommand}" CommandParameter="moewalls" />
-                            <Button Content="MyLiveWallpapers" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,4"
-                                    Command="{Binding OpenExternalSearchCommand}" CommandParameter="mylivewallpapers" />
-                        </WrapPanel>
-                        <DockPanel Margin="0,0,0,4">
-                            <TextBlock DockPanel.Dock="Left" Text="Tenor API Key (opcional):" Style="{StaticResource Win39SubtitleStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <TextBox Text="{Binding TenorApiKey, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Win39SearchBoxStyle}" Width="240" HorizontalAlignment="Left" Padding="8,4" FontSize="11.5" />
+                    <!-- Quick Actions Bar for Last Captured Media -->
+                    <Border Grid.Row="1"
+                            DataContext="{Binding MediaAndWindow}"
+                            Margin="0,10,0,0"
+                            Padding="12,8"
+                            CornerRadius="10"
+                            Background="{DynamicResource Win39CardBrush}"
+                            BorderBrush="{DynamicResource Win39BorderBrush}"
+                            BorderThickness="1"
+                            Visibility="{Binding LastCapturedMediaPath, Converter={StaticResource NullToVis}}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="{DynamicResource BtnApplyWallpaper}"
+                                        Style="{StaticResource Win39PrimaryButtonStyle}"
+                                        Padding="10,4"
+                                        FontSize="11.5"
+                                        Margin="0,0,6,0"
+                                        Command="{Binding SetCapturedAsDesktopCommand}" />
+                                <Button Content="{DynamicResource BtnUseAsStartLogo}"
+                                        Style="{StaticResource Win39GlassButtonStyle}"
+                                        Padding="10,4"
+                                        FontSize="11.5"
+                                        Margin="0,0,6,0"
+                                        Command="{Binding SetCapturedAsStartLogoCommand}" />
+                                <Button Content="{DynamicResource BtnOpenWallpapersFolder}"
+                                        Style="{StaticResource Win39GlassButtonStyle}"
+                                        Padding="10,4"
+                                        FontSize="11.5"
+                                        Command="{Binding OpenDownloadsFolderCommand}" />
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding LastCapturedFileName}" FontWeight="SemiBold" Foreground="{DynamicResource Win39AccentPrimaryBrush}" />
+                                <TextBlock Text="{Binding StatusMessage}" FontSize="11.5" Foreground="{DynamicResource Win39TextSecondaryBrush}" />
+                            </StackPanel>
                         </DockPanel>
-                        <TextBlock Text="{Binding StatusMessage}"
-                                   Foreground="{DynamicResource Win39AccentPrimaryBrush}"
-                                   FontSize="12"
-                                   Visibility="{Binding StatusMessage, Converter={StaticResource NullToVis}}" />
-                    </StackPanel>
-
-                    <!-- Results Grid -->
-                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl ItemsSource="{Binding MediaResults}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <WrapPanel />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Width="280"
-                                            Margin="0,0,12,12"
-                                            Padding="10"
-                                            CornerRadius="12"
-                                            Background="{DynamicResource Win39CardBrush}"
-                                            BorderBrush="{DynamicResource Win39BorderBrush}"
-                                            BorderThickness="1">
-                                        <StackPanel>
-                                            <Border Height="130" CornerRadius="8" ClipToBounds="True" Background="#22000000" Margin="0,0,0,8"
-                                                    Visibility="{Binding PreviewUrl, Converter={StaticResource NullToVis}}">
-                                                <Image Source="{Binding PreviewUrl}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                                            </Border>
-                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Win39TextPrimaryBrush}" />
-                                            <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Win39SubtitleStyle}" FontSize="11" MaxHeight="34" TextTrimming="CharacterEllipsis" Margin="0,2,0,8" />
-                                            <WrapPanel>
-                                                <Button Content="{DynamicResource BtnDownloadOnly}"
-                                                        Style="{StaticResource Win39PrimaryButtonStyle}"
-                                                        Padding="10,4"
-                                                        FontSize="11.5"
-                                                        Margin="0,0,6,0"
-                                                        Command="{Binding DataContext.DownloadMediaItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding}" />
-                                                <Button Content="{DynamicResource BtnUseAsStartLogo}"
-                                                        Style="{StaticResource Win39GlassButtonStyle}"
-                                                        Padding="8,4"
-                                                        FontSize="11"
-                                                        Margin="0,0,6,0"
-                                                        Visibility="{Binding DownloadUrl, Converter={StaticResource NullToVis}}"
-                                                        Command="{Binding DataContext.UseMediaAsStartLogoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding}" />
-                                                <Button Content="{DynamicResource BtnOpenSite}"
-                                                        Style="{StaticResource Win39GlassButtonStyle}"
-                                                        Padding="8,4"
-                                                        FontSize="11"
-                                                        Command="{Binding DataContext.OpenMediaPageCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding PageUrl}" />
-                                            </WrapPanel>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </ScrollViewer>
+                    </Border>
                 </Grid>
             </TabItem>
 
@@ -922,6 +893,11 @@
                                     <Button Content="{DynamicResource BtnApplyMicaConfig}"
                                             Style="{StaticResource Win39PrimaryButtonStyle}"
                                             Command="{Binding ApplyMicaConfigCommand}"
+                                            Margin="0,0,8,0" />
+                                    <Button Content="{DynamicResource BtnOpenMicaApp}"
+                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                            Command="{Binding OpenMicaAppCommand}"
+                                            Visibility="{Binding IsMicaInstalled, Converter={StaticResource BoolToVis}}"
                                             Margin="0,0,8,0" />
                                     <Button Content="{DynamicResource BtnInstallMica}"
                                             Style="{StaticResource Win39GlassButtonStyle}"
@@ -972,6 +948,196 @@
                                         Style="{StaticResource Win39PrimaryButtonStyle}"
                                         HorizontalAlignment="Left"
                                         Command="{Binding ApplyNativeWindowSettingsCommand}" />
+                            </StackPanel>
+                        </controls:GlassCard>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 10: Wallpaper Studio (Create, Local Library & Cloud Upload) -->
+            <TabItem Header="{DynamicResource TabWallpaperStudio}">
+                <ScrollViewer DataContext="{Binding WallpaperStudio}" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   Foreground="{DynamicResource Win39AccentPrimaryBrush}"
+                                   Margin="0,0,0,10"
+                                   Visibility="{Binding StatusMessage, Converter={StaticResource NullToVis}}" />
+
+                        <!-- Creator Canvas + Controls -->
+                        <controls:GlassCard Title="{DynamicResource StudioCreatorTitle}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.2*" />
+                                    <ColumnDefinition Width="16" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Left: Live Preview & Export Actions -->
+                                <StackPanel Grid.Column="0">
+                                    <Border CornerRadius="12"
+                                            ClipToBounds="True"
+                                            BorderBrush="{DynamicResource Win39BorderBrush}"
+                                            BorderThickness="1"
+                                            Background="#22000000"
+                                            Margin="0,0,0,10">
+                                        <Image Source="{Binding PreviewBitmap}"
+                                               Stretch="Uniform"
+                                               MaxHeight="280"
+                                               RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+
+                                    <WrapPanel>
+                                        <Button Content="{DynamicResource StudioExportDesktop}"
+                                                Style="{StaticResource Win39PrimaryButtonStyle}"
+                                                Command="{Binding ExportAndApplyDesktopCommand}"
+                                                Margin="0,0,8,6" />
+                                        <Button Content="{DynamicResource StudioExportLockScreen}"
+                                                Style="{StaticResource Win39GlassButtonStyle}"
+                                                Command="{Binding ExportAndApplyLockScreenCommand}"
+                                                Margin="0,0,8,6" />
+                                        <Button Content="{DynamicResource StudioExportUpload}"
+                                                Style="{StaticResource Win39GlassButtonStyle}"
+                                                Command="{Binding ExportAndUploadStudioCommand}"
+                                                IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                                Margin="0,0,8,6" />
+                                        <Button Content="{DynamicResource StudioSavePng}"
+                                                Style="{StaticResource Win39GlassButtonStyle}"
+                                                Command="{Binding ExportOnlyCommand}"
+                                                Margin="0,0,0,6" />
+                                    </WrapPanel>
+                                </StackPanel>
+
+                                <!-- Right: Studio Parameters -->
+                                <StackPanel Grid.Column="2">
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{DynamicResource StudioThemeLabel}" Style="{StaticResource Win39SubtitleStyle}" Margin="0,0,0,3" />
+                                            <ComboBox ItemsSource="{Binding StudioThemePresets}" SelectedItem="{Binding SelectedThemePreset}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{DynamicResource StudioResolutionLabel}" Style="{StaticResource Win39SubtitleStyle}" Margin="0,0,0,3" />
+                                            <ComboBox ItemsSource="{Binding ResolutionOptions}" SelectedItem="{Binding SelectedResolution}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Base Hex" Style="{StaticResource Win39SubtitleStyle}" Margin="0,0,0,3" />
+                                            <TextBox Text="{Binding PrimaryColorHex, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Win39SearchBoxStyle}" Padding="8,5" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Accent Hex" Style="{StaticResource Win39SubtitleStyle}" Margin="0,0,0,3" />
+                                            <TextBox Text="{Binding SecondaryColorHex, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Win39SearchBoxStyle}" Padding="8,5" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <WrapPanel Margin="0,0,0,8">
+                                        <Button Content="{DynamicResource StudioPickBg}" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,4"
+                                                Command="{Binding PickBackgroundImageCommand}" />
+                                        <Button Content="✕ BG" Style="{StaticResource Win39GlassButtonStyle}" Padding="8,4" FontSize="11.5" Margin="0,0,8,4"
+                                                Command="{Binding ClearBackgroundImageCommand}"
+                                                Visibility="{Binding BackgroundImagePath, Converter={StaticResource NullToVis}}" />
+                                        <Button Content="{DynamicResource StudioPickOverlay}" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,4"
+                                                Command="{Binding PickOverlayImageCommand}" />
+                                        <Button Content="✕ PNG" Style="{StaticResource Win39GlassButtonStyle}" Padding="8,4" FontSize="11.5" Margin="0,0,0,4"
+                                                Command="{Binding ClearOverlayImageCommand}"
+                                                Visibility="{Binding OverlayImagePath, Converter={StaticResource NullToVis}}" />
+                                    </WrapPanel>
+
+                                    <TextBlock Text="{DynamicResource StudioBlurDimLabel}" Style="{StaticResource Win39SubtitleStyle}" />
+                                    <Grid Margin="0,2,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Slider Grid.Column="0" Minimum="0" Maximum="30" Value="{Binding BackgroundBlurRadius}" />
+                                        <Slider Grid.Column="2" Minimum="0" Maximum="0.85" Value="{Binding BackgroundDimOpacity}" />
+                                    </Grid>
+
+                                    <TextBlock Text="{DynamicResource StudioOverlayAdjustLabel}" Style="{StaticResource Win39SubtitleStyle}" />
+                                    <Grid Margin="0,2,0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="10" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Slider Grid.Column="0" Minimum="0.2" Maximum="1.6" Value="{Binding OverlayScale}" />
+                                        <Slider Grid.Column="2" Minimum="-500" Maximum="500" Value="{Binding OverlayHorizontalOffset}" />
+                                    </Grid>
+
+                                    <TextBlock Text="{DynamicResource StudioTitleLabel}" Style="{StaticResource Win39SubtitleStyle}" Margin="0,0,0,3" />
+                                    <TextBox Text="{Binding OverlayTitleText, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Win39SearchBoxStyle}" Padding="8,5" Margin="0,0,0,6" />
+                                    <CheckBox IsChecked="{Binding ShowCyberGrid}" Content="{DynamicResource StudioCyberGridLabel}" Foreground="{DynamicResource Win39TextSecondaryBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </controls:GlassCard>
+
+                        <!-- Local Wallpaper Library & Cloud Upload -->
+                        <controls:GlassCard Title="{DynamicResource StudioLibraryTitle}">
+                            <controls:GlassCard.HeaderAction>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="{DynamicResource StudioImportLocal}" Style="{StaticResource Win39PrimaryButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,0"
+                                            Command="{Binding ImportLocalWallpaperCommand}" />
+                                    <Button Content="{DynamicResource BtnRefresh}" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5" Margin="0,0,6,0"
+                                            Command="{Binding RefreshLocalLibraryCommand}" />
+                                    <Button Content="Wallhaven Upload" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" FontSize="11.5"
+                                            Command="{Binding OpenExternalUploadSiteCommand}" CommandParameter="https://wallhaven.cc/upload" />
+                                </StackPanel>
+                            </controls:GlassCard.HeaderAction>
+
+                            <StackPanel>
+                                <!-- Share Link Result -->
+                                <DockPanel Margin="0,0,0,10" Visibility="{Binding UploadedShareUrl, Converter={StaticResource NullToVis}}">
+                                    <Button DockPanel.Dock="Right" Content="{DynamicResource BtnCopy}" Style="{StaticResource Win39GlassButtonStyle}" Padding="10,4" Margin="8,0,0,0"
+                                            Command="{Binding CopyShareUrlCommand}" />
+                                    <TextBox Text="{Binding UploadedShareUrl, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource Win39SearchBoxStyle}" Padding="8,5" />
+                                </DockPanel>
+
+                                <ItemsControl ItemsSource="{Binding LocalWallpapers}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Width="265"
+                                                    Margin="0,0,10,10"
+                                                    Padding="8"
+                                                    CornerRadius="10"
+                                                    Background="{DynamicResource Win39CardBrush}"
+                                                    BorderBrush="{DynamicResource Win39BorderBrush}"
+                                                    BorderThickness="1">
+                                                <StackPanel>
+                                                    <Border Height="130" CornerRadius="8" ClipToBounds="True" Background="#22000000" Margin="0,0,0,6"
+                                                            Visibility="{Binding IsImage, Converter={StaticResource BoolToVis}}">
+                                                        <Image Source="{Binding FilePath}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Win39TextPrimaryBrush}" Margin="0,0,0,6" />
+                                                    <UniformGrid Columns="3">
+                                                        <Button Content="Desktop" Style="{StaticResource Win39PrimaryButtonStyle}" Padding="6,4" FontSize="11" Margin="0,0,2,0"
+                                                                Command="{Binding DataContext.ApplySavedDesktopCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                        <Button Content="Lock" Style="{StaticResource Win39GlassButtonStyle}" Padding="6,4" FontSize="11" Margin="2,0,2,0"
+                                                                Command="{Binding DataContext.ApplySavedLockScreenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                        <Button Content="Upload" Style="{StaticResource Win39GlassButtonStyle}" Padding="6,4" FontSize="11" Margin="2,0,0,0"
+                                                                Command="{Binding DataContext.UploadWallpaperCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                    </UniformGrid>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                         </controls:GlassCard>
                     </StackPanel>

@@ -18,6 +18,8 @@ public partial class PersonalizationPage : UserControl
         if (!_loadedOnce && DataContext is PersonalizationViewModel vm)
         {
             _loadedOnce = true;
+            MediaBrowserControl.Configure(vm.MediaAndWindow.Paths, vm.MediaAndWindow.Log, "tenor", "hatsune miku");
+            MediaBrowserControl.MediaCaptured += path => vm.MediaAndWindow.OnMediaCaptured(path);
             _ = vm.RefreshCommand.ExecuteAsync(null);
         }
     }

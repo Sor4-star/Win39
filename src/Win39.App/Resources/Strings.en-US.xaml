@@ -236,4 +236,30 @@
     <sys:String x:Key="SnapLayoutsLabel">Enable Snap Layouts when hovering Maximize</sys:String>
     <sys:String x:Key="DisableAeroShakeLabel">Disable Aero Shake (title bar window shake)</sys:String>
 
+    <!-- Contextual Media Browser & Wallpaper Studio -->
+    <sys:String x:Key="WebViewMediaHint">Tip: right-click any image or GIF → "✨ Usar / Baixar no Win39", or click the site's Download button!</sys:String>
+    <sys:String x:Key="BtnSearchOnlineStartLogo">🌐 Browse GIF / Image (Tenor / Pinterest)</sys:String>
+    <sys:String x:Key="BtnSearchOnlineShort">🌐 Browse</sys:String>
+    <sys:String x:Key="BtnSearchAnimatedOnline">🌐 Browse Animated (MoeWalls)</sys:String>
+    <sys:String x:Key="BtnSearchCursor">🌐 Find Cursor</sys:String>
+    <sys:String x:Key="BtnSearchSound">🌐 Find Sound</sys:String>
+    <sys:String x:Key="BtnOpenMicaApp">Open MicaForEveryone</sys:String>
+
+    <sys:String x:Key="TabWallpaperStudio">Wallpaper Studio</sys:String>
+    <sys:String x:Key="StudioCreatorTitle">Wallpaper Creator (1080p / 1440p / 4K)</sys:String>
+    <sys:String x:Key="StudioExportDesktop">Create &amp; Set Desktop</sys:String>
+    <sys:String x:Key="StudioExportLockScreen">Create &amp; Lock Screen</sys:String>
+    <sys:String x:Key="StudioExportUpload">Create &amp; Upload (Catbox)</sys:String>
+    <sys:String x:Key="StudioSavePng">Save PNG</sys:String>
+    <sys:String x:Key="StudioThemeLabel">Color Preset</sys:String>
+    <sys:String x:Key="StudioResolutionLabel">Resolution</sys:String>
+    <sys:String x:Key="StudioPickBg">Background Image</sys:String>
+    <sys:String x:Key="StudioPickOverlay">Character / PNG</sys:String>
+    <sys:String x:Key="StudioBlurDimLabel">Background Blur &amp; Dim</sys:String>
+    <sys:String x:Key="StudioOverlayAdjustLabel">PNG Scale &amp; Horizontal Offset</sys:String>
+    <sys:String x:Key="StudioTitleLabel">Title / Watermark Text</sys:String>
+    <sys:String x:Key="StudioCyberGridLabel">Show subtle Cyber/Miku grid</sys:String>
+    <sys:String x:Key="StudioLibraryTitle">Local Library &amp; Cloud Upload</sys:String>
+    <sys:String x:Key="StudioImportLocal">Import File</sys:String>
+
 </ResourceDictionary>

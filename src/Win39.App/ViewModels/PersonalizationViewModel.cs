@@ -98,6 +98,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
         YasbViewModel yasb,
         AestheticsViewModel aesthetics,
         MediaAndWindowViewModel mediaAndWindow,
+        WallpaperStudioViewModel wallpaperStudio,
         ExplorerService explorerService,
         SettingsService settingsService,
         LocalizationManager localization,
@@ -108,6 +109,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
         Yasb = yasb;
         Aesthetics = aesthetics;
         MediaAndWindow = mediaAndWindow;
+        WallpaperStudio = wallpaperStudio;
         _explorerService = explorerService;
         _settingsService = settingsService;
         _localization = localization;
@@ -140,6 +142,7 @@ public sealed partial class PersonalizationViewModel : ObservableObject
     public YasbViewModel Yasb { get; }
     public AestheticsViewModel Aesthetics { get; }
     public MediaAndWindowViewModel MediaAndWindow { get; }
+    public WallpaperStudioViewModel WallpaperStudio { get; }
     public ObservableCollection<NativePersonalizationItemVm> NativeItems { get; } = [];
     public ObservableCollection<ThirdPartyModVm> ThirdPartyMods { get; } = [];
 
@@ -229,18 +232,25 @@ public sealed partial class PersonalizationViewModel : ObservableObject
         }
 
         IsBusy = true;
-        StatusMessage = $"Installing {mod.Name} via Winget...";
+        StatusMessage = $"Installing {mod.Name} ({mod.WingetId}) via Winget...";
         try
         {
-            var ok = await _modService.InstallAsync(mod.Id, line => _log.Info("Mods", line));
+            var ok = await _modService.InstallAsync(mod.Id, line =>
+            {
+                _log.Info("Mods", line);
+                if (!string.IsNullOrWhiteSpace(line) && line.Length > 3)
+                {
+                    StatusMessage = $"{mod.Name}: {line.Trim()}";
+                }
+            });
             if (ok)
             {
                 mod.IsInstalled = true;
-                StatusMessage = $"Installed {mod.Name}.";
+                StatusMessage = $"Installed {mod.Name} successfully!";
             }
             else
             {
-                StatusMessage = $"Failed to install {mod.Name}.";
+                StatusMessage = $"Failed to install {mod.Name}. Check the Log Console for details.";
             }
         }
         finally

@@ -1,6 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Win39.Core.Models;
 using Win39.Core.Services.Personalization;
 using Win39.Core.Services.System;
@@ -81,6 +87,74 @@ public sealed class MediaAndWindowTests : IDisposable
         var state = svc.ReadCurrentState();
         Assert.Equal("Acrylic", state.MicaBackdropType);
         Assert.Equal("Square", state.MicaCornerPreference);
+
+        var palette = reg.ReadValue("HKCU", WindowModService.AccentSubKey, "AccentPalette");
+        Assert.True(palette.Exists);
+        var paletteBytes = Assert.IsType<byte[]>(palette.Value);
+        Assert.Equal(32, paletteBytes.Length);
+
+        var autoColor = reg.ReadValue("HKCU", WindowModService.DesktopSubKey, "AutoColorization");
+        Assert.Equal(0, autoColor.Value);
+
+        var persPrev = reg.ReadValue("HKCU", WindowModService.PersonalizeSubKey, "ColorPrevalence");
+        Assert.Equal(1, persPrev.Value);
+    }
+
+    [Fact]
+    public void MediaConversionHelper_ExtractsCursorFromZipArchive()
+    {
+        var zipPath = Path.Combine(_tempDir, "miku-cursors.zip");
+        using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+        {
+            var entry = zip.CreateEntry("miku_normal.ani");
+            using var s = entry.Open();
+            s.Write([0x52, 0x49, 0x46, 0x46]);
+        }
+
+        var outDir = Path.Combine(_tempDir, "extracted");
+        var extracted = MediaConversionHelper.ExtractFirstCursorFromZip(zipPath, outDir);
+
+        Assert.True(File.Exists(extracted));
+        Assert.EndsWith(".ani", extracted, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task WallpaperUploadService_UploadsMultipartFormAndReturnsShareUrl()
+    {
+        var paths = new AppPaths(_tempDir, _tempDir);
+        var log = new LogService(paths);
+        var imgPath = Path.Combine(_tempDir, "wall.png");
+        await File.WriteAllBytesAsync(imgPath, [0x89, 0x50, 0x4E, 0x47]);
+
+        string? capturedRequestBody = null;
+        using var http = new HttpClient(new StubUploadHandler(body => capturedRequestBody = body));
+        var svc = new WallpaperUploadService(log, http);
+
+        var shareUrl = await svc.UploadToCatboxAsync(imgPath);
+
+        Assert.Equal("https://files.catbox.moe/win39demo.png", shareUrl);
+        Assert.NotNull(capturedRequestBody);
+        Assert.Contains("fileupload", capturedRequestBody);
+        Assert.Contains("wall.png", capturedRequestBody);
+    }
+
+    private sealed class StubUploadHandler : HttpMessageHandler
+    {
+        private readonly Action<string> _onBody;
+        public StubUploadHandler(Action<string> onBody) => _onBody = onBody;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var body = request.Content is not null
+                ? await request.Content.ReadAsStringAsync(cancellationToken)
+                : string.Empty;
+            _onBody(body);
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("https://files.catbox.moe/win39demo.png", Encoding.UTF8, "text/plain")
+            };
+        }
     }
 
     private sealed class FakeReg : IRegistryAccessor

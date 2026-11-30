@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -97,7 +98,8 @@ public sealed class ThirdPartyModService
             {
                 foreach (var mod in CuratedMods)
                 {
-                    result[mod.Id] = output.Contains(mod.WingetId, StringComparison.OrdinalIgnoreCase);
+                    result[mod.Id] = output.Contains(mod.WingetId, StringComparison.OrdinalIgnoreCase) ||
+                                     output.Contains(mod.Name, StringComparison.OrdinalIgnoreCase);
                 }
             }
         }
@@ -110,7 +112,40 @@ public sealed class ThirdPartyModService
             _log.Warn(LogSource, $"Failed to detect installed third-party mods via winget: {ex.Message}");
         }
 
+        // Supplement winget detection with direct filesystem / WindowsApps alias checks
+        foreach (var mod in CuratedMods)
+        {
+            if (!result[mod.Id] && IsModPresentLocally(mod.Id))
+            {
+                result[mod.Id] = true;
+            }
+        }
+
         return result;
+    }
+
+    private static bool IsModPresentLocally(string modId)
+    {
+        var pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        var localApp = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var progData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+        var winDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var windowsApps = Path.Combine(localApp, "Microsoft", "WindowsApps");
+
+        return modId.ToLowerInvariant() switch
+        {
+            "windhawk" => File.Exists(Path.Combine(pf, "Windhawk", "windhawk.exe")) ||
+                          Directory.Exists(Path.Combine(progData, "Windhawk")),
+            "translucent-tb" => File.Exists(Path.Combine(windowsApps, "ttb.exe")) ||
+                                File.Exists(Path.Combine(windowsApps, "TranslucentTB.exe")),
+            "explorer-patcher" => Directory.Exists(Path.Combine(pf, "ExplorerPatcher")) ||
+                                  File.Exists(Path.Combine(winDir, "dxgi.dll")),
+            "nilesoft-shell" => File.Exists(Path.Combine(pf, "Nilesoft Shell", "shell.exe")),
+            "mica-for-everyone" => File.Exists(Path.Combine(windowsApps, "mfe.exe")) ||
+                                   File.Exists(Path.Combine(windowsApps, "MicaForEveryone.exe")) ||
+                                   File.Exists(Path.Combine(pf, "Mica For Everyone", "MicaForEveryone.exe")),
+            _ => false
+        };
     }
 
     public async Task<bool> InstallAsync(string modId, Action<string>? onLog = null, CancellationToken ct = default)

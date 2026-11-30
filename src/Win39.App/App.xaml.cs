@@ -76,6 +76,7 @@ public partial class App : Application
             var mainVm = _serviceProvider.GetService<MainViewModel>();
             mainVm?.Dashboard.StopLiveUpdates();
             mainVm?.Monitor.StopMonitoring();
+            _serviceProvider.GetService<WindowModService>()?.StopLiveDwmEnforcer();
             _serviceProvider.Dispose();
             _serviceProvider = null;
         }
@@ -123,6 +124,8 @@ public partial class App : Application
             sp.GetRequiredService<TweakBackupStore>(),
             sp.GetRequiredService<ILogService>(),
             sp.GetRequiredService<WingetService>()));
+        services.AddSingleton<WallpaperUploadService>(sp => new WallpaperUploadService(
+            sp.GetRequiredService<ILogService>()));
         services.AddSingleton<WallpaperService>(sp => new WallpaperService(
             sp.GetRequiredService<ILogService>(),
             registry: sp.GetRequiredService<IRegistryAccessor>(),
@@ -155,6 +158,7 @@ public partial class App : Application
         services.AddSingleton<YasbViewModel>();
         services.AddSingleton<AestheticsViewModel>();
         services.AddSingleton<MediaAndWindowViewModel>();
+        services.AddSingleton<WallpaperStudioViewModel>();
         services.AddSingleton<MonitorViewModel>();
         services.AddSingleton<DriversViewModel>();
         services.AddSingleton<SettingsProfilesViewModel>();
