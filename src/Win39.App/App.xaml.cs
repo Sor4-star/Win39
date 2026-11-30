@@ -24,6 +24,27 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        DispatcherUnhandledException += (_, args) =>
+        {
+            var logger = _serviceProvider?.GetService<ILogService>();
+            logger?.Error(nameof(App), "Unhandled UI exception.", args.Exception);
+            MessageBox.Show(
+                $"Win39 encountered an unexpected error:\n\n{args.Exception.Message}\n\nDetails were written to the Win39 logs folder.",
+                "Win39 — Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            args.Handled = true;
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+        {
+            if (args.ExceptionObject is Exception ex)
+            {
+                var logger = _serviceProvider?.GetService<ILogService>();
+                logger?.Error(nameof(App), "Unhandled domain exception.", ex);
+            }
+        };
+
         var services = new ServiceCollection();
         ConfigureServices(services);
         _serviceProvider = services.BuildServiceProvider();

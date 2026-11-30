@@ -155,7 +155,7 @@
                                 Command="{Binding OpenProfilesCommand}"
                                 HorizontalContentAlignment="Left">
                             <StackPanel Orientation="Horizontal">
-                                <ui:SymbolIcon Symbol="DocumentArrowUp24" FontSize="16" Margin="0,0,8,0" />
+                                <ui:SymbolIcon Symbol="Document24" FontSize="16" Margin="0,0,8,0" />
                                 <TextBlock Text="{DynamicResource ImportExportProfile}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
