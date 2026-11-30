@@ -131,14 +131,18 @@ public sealed class NativeMetricsProvider : INativeMetricsProvider
             try
             {
                 using var cpuSearcher = new ManagementObjectSearcher("SELECT MaxClockSpeed FROM Win32_Processor");
-                foreach (var obj in cpuSearcher.Get())
+                using var cpuResults = cpuSearcher.Get();
+                foreach (var obj in cpuResults)
                 {
-                    if (obj["MaxClockSpeed"] is not null &&
-                        double.TryParse(obj["MaxClockSpeed"].ToString(), out var mhz) &&
-                        double.IsFinite(mhz) && mhz > 0)
+                    using (obj)
                     {
-                        _cachedCpuClockMhz = mhz;
-                        break;
+                        if (obj["MaxClockSpeed"] is not null &&
+                            double.TryParse(obj["MaxClockSpeed"].ToString(), out var mhz) &&
+                            double.IsFinite(mhz) && mhz > 0)
+                        {
+                            _cachedCpuClockMhz = mhz;
+                            break;
+                        }
                     }
                 }
             }
@@ -150,24 +154,28 @@ public sealed class NativeMetricsProvider : INativeMetricsProvider
             try
             {
                 using var gpuSearcher = new ManagementObjectSearcher("SELECT Name, AdapterRAM FROM Win32_VideoController");
-                foreach (var obj in gpuSearcher.Get())
+                using var gpuResults = gpuSearcher.Get();
+                foreach (var obj in gpuResults)
                 {
-                    var name = obj["Name"]?.ToString()?.Trim();
-                    if (!string.IsNullOrWhiteSpace(name))
+                    using (obj)
                     {
-                        _cachedGpuName = name;
-                    }
+                        var name = obj["Name"]?.ToString()?.Trim();
+                        if (!string.IsNullOrWhiteSpace(name))
+                        {
+                            _cachedGpuName = name;
+                        }
 
-                    if (obj["AdapterRAM"] is not null &&
-                        double.TryParse(obj["AdapterRAM"].ToString(), out var vramBytes) &&
-                        double.IsFinite(vramBytes) && vramBytes > 0)
-                    {
-                        _cachedGpuVramTotalMb = Math.Round(vramBytes / BytesPerMb, 0);
-                    }
+                        if (obj["AdapterRAM"] is not null &&
+                            double.TryParse(obj["AdapterRAM"].ToString(), out var vramBytes) &&
+                            double.IsFinite(vramBytes) && vramBytes > 0)
+                        {
+                            _cachedGpuVramTotalMb = Math.Round(vramBytes / BytesPerMb, 0);
+                        }
 
-                    if (_cachedGpuName is not null)
-                    {
-                        break;
+                        if (_cachedGpuName is not null)
+                        {
+                            break;
+                        }
                     }
                 }
             }
@@ -286,23 +294,27 @@ public sealed class NativeMetricsProvider : INativeMetricsProvider
         {
             using var searcher = new ManagementObjectSearcher(
                 "SELECT Name, DiskReadBytesPersec, DiskWriteBytesPersec FROM Win32_PerfFormattedData_PerfDisk_LogicalDisk");
+            using var results = searcher.Get();
 
-            foreach (var obj in searcher.Get())
+            foreach (var obj in results)
             {
-                var name = obj["Name"]?.ToString()?.Trim();
-                if (string.IsNullOrWhiteSpace(name) || name.Equals("_Total", StringComparison.OrdinalIgnoreCase))
+                using (obj)
                 {
-                    continue;
+                    var name = obj["Name"]?.ToString()?.Trim();
+                    if (string.IsNullOrWhiteSpace(name) || name.Equals("_Total", StringComparison.OrdinalIgnoreCase))
+                    {
+                        continue;
+                    }
+
+                    var readBytes = double.TryParse(obj["DiskReadBytesPersec"]?.ToString(), out var r) && double.IsFinite(r)
+                        ? Math.Max(0.0, r)
+                        : 0.0;
+                    var writeBytes = double.TryParse(obj["DiskWriteBytesPersec"]?.ToString(), out var w) && double.IsFinite(w)
+                        ? Math.Max(0.0, w)
+                        : 0.0;
+
+                    map[name] = (readBytes / BytesPerMb, writeBytes / BytesPerMb);
                 }
-
-                var readBytes = double.TryParse(obj["DiskReadBytesPersec"]?.ToString(), out var r) && double.IsFinite(r)
-                    ? Math.Max(0.0, r)
-                    : 0.0;
-                var writeBytes = double.TryParse(obj["DiskWriteBytesPersec"]?.ToString(), out var w) && double.IsFinite(w)
-                    ? Math.Max(0.0, w)
-                    : 0.0;
-
-                map[name] = (readBytes / BytesPerMb, writeBytes / BytesPerMb);
             }
         }
         catch
@@ -466,25 +478,29 @@ public sealed class NativeMetricsProvider : INativeMetricsProvider
         {
             using var searcher = new ManagementObjectSearcher(
                 "SELECT Capacity, ConfiguredClockSpeed, Speed FROM Win32_PhysicalMemory");
+            using var results = searcher.Get();
 
             var stickSizesGb = new List<double>();
             int? speedMhz = null;
 
-            foreach (var obj in searcher.Get())
+            foreach (var obj in results)
             {
-                if (obj["Capacity"] is not null &&
-                    double.TryParse(obj["Capacity"].ToString(), out var capBytes) &&
-                    capBytes > 0)
+                using (obj)
                 {
-                    stickSizesGb.Add(Math.Round(capBytes / BytesPerGb, 0));
-                }
-
-                if (speedMhz is null)
-                {
-                    var rawSpeed = obj["ConfiguredClockSpeed"] ?? obj["Speed"];
-                    if (rawSpeed is not null && int.TryParse(rawSpeed.ToString(), out var mhz) && mhz > 0)
+                    if (obj["Capacity"] is not null &&
+                        double.TryParse(obj["Capacity"].ToString(), out var capBytes) &&
+                        capBytes > 0)
                     {
-                        speedMhz = mhz;
+                        stickSizesGb.Add(Math.Round(capBytes / BytesPerGb, 0));
+                    }
+
+                    if (speedMhz is null)
+                    {
+                        var rawSpeed = obj["ConfiguredClockSpeed"] ?? obj["Speed"];
+                        if (rawSpeed is not null && int.TryParse(rawSpeed.ToString(), out var mhz) && mhz > 0)
+                        {
+                            speedMhz = mhz;
+                        }
                     }
                 }
             }
@@ -511,26 +527,30 @@ public sealed class NativeMetricsProvider : INativeMetricsProvider
         try
         {
             using var searcher = new ManagementObjectSearcher("SELECT Model, Size, InterfaceType FROM Win32_DiskDrive");
-            foreach (var obj in searcher.Get())
+            using var results = searcher.Get();
+            foreach (var obj in results)
             {
-                var model = obj["Model"]?.ToString()?.Trim();
-                if (string.IsNullOrWhiteSpace(model))
+                using (obj)
                 {
-                    continue;
+                    var model = obj["Model"]?.ToString()?.Trim();
+                    if (string.IsNullOrWhiteSpace(model))
+                    {
+                        continue;
+                    }
+
+                    var sizeLabel = string.Empty;
+                    if (obj["Size"] is not null &&
+                        double.TryParse(obj["Size"].ToString(), out var sizeBytes) &&
+                        sizeBytes > 0)
+                    {
+                        sizeLabel = $" ({Math.Round(sizeBytes / BytesPerGb, 0):0} GB)";
+                    }
+
+                    var iface = obj["InterfaceType"]?.ToString()?.Trim();
+                    var ifaceLabel = !string.IsNullOrWhiteSpace(iface) ? $" [{iface}]" : string.Empty;
+
+                    disks.Add($"{model}{sizeLabel}{ifaceLabel}");
                 }
-
-                var sizeLabel = string.Empty;
-                if (obj["Size"] is not null &&
-                    double.TryParse(obj["Size"].ToString(), out var sizeBytes) &&
-                    sizeBytes > 0)
-                {
-                    sizeLabel = $" ({Math.Round(sizeBytes / BytesPerGb, 0):0} GB)";
-                }
-
-                var iface = obj["InterfaceType"]?.ToString()?.Trim();
-                var ifaceLabel = !string.IsNullOrWhiteSpace(iface) ? $" [{iface}]" : string.Empty;
-
-                disks.Add($"{model}{sizeLabel}{ifaceLabel}");
             }
         }
         catch
@@ -546,15 +566,19 @@ public sealed class NativeMetricsProvider : INativeMetricsProvider
         try
         {
             using var searcher = new ManagementObjectSearcher("SELECT Caption, Version, BuildNumber FROM Win32_OperatingSystem");
-            foreach (var obj in searcher.Get())
+            using var results = searcher.Get();
+            foreach (var obj in results)
             {
-                var caption = obj["Caption"]?.ToString()?.Trim();
-                var build = obj["BuildNumber"]?.ToString()?.Trim();
-                if (!string.IsNullOrWhiteSpace(caption))
+                using (obj)
                 {
-                    return !string.IsNullOrWhiteSpace(build)
-                        ? $"{caption} (Build {build})"
-                        : caption;
+                    var caption = obj["Caption"]?.ToString()?.Trim();
+                    var build = obj["BuildNumber"]?.ToString()?.Trim();
+                    if (!string.IsNullOrWhiteSpace(caption))
+                    {
+                        return !string.IsNullOrWhiteSpace(build)
+                            ? $"{caption} (Build {build})"
+                            : caption;
+                    }
                 }
             }
         }
@@ -578,12 +602,16 @@ public sealed class NativeMetricsProvider : INativeMetricsProvider
         try
         {
             using var searcher = new ManagementObjectSearcher(query);
-            foreach (var obj in searcher.Get())
+            using var results = searcher.Get();
+            foreach (var obj in results)
             {
-                var val = obj[propertyName]?.ToString()?.Trim();
-                if (!string.IsNullOrWhiteSpace(val))
+                using (obj)
                 {
-                    values.Add(val);
+                    var val = obj[propertyName]?.ToString()?.Trim();
+                    if (!string.IsNullOrWhiteSpace(val))
+                    {
+                        values.Add(val);
+                    }
                 }
             }
         }

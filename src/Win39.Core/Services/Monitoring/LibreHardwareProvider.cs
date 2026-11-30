@@ -76,33 +76,43 @@ public sealed class LibreHardwareProvider : IKernelSensorProvider
                 double? gpuVramUsedMb = null;
                 double? gpuVramTotalMb = null;
                 var diskTemps = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+                IHardware? primaryGpu = null;
 
                 foreach (var hardware in _computer.Hardware)
                 {
-                    UpdateHardwareRecursive(hardware);
-
                     switch (hardware.HardwareType)
                     {
                         case HardwareType.Cpu:
+                            UpdateHardwareRecursive(hardware);
                             ExtractCpuSensors(hardware, ref cpuTempC, ref cpuClockMhz);
                             break;
 
                         case HardwareType.GpuNvidia:
                         case HardwareType.GpuAmd:
                         case HardwareType.GpuIntel:
-                            ExtractGpuSensors(
-                                hardware,
-                                ref gpuName,
-                                ref gpuUsagePercent,
-                                ref gpuTempC,
-                                ref gpuVramUsedMb,
-                                ref gpuVramTotalMb);
+                            if (primaryGpu is null || GetGpuPriority(hardware) > GetGpuPriority(primaryGpu))
+                            {
+                                primaryGpu = hardware;
+                            }
                             break;
 
                         case HardwareType.Storage:
+                            UpdateHardwareRecursive(hardware);
                             ExtractStorageTemp(hardware, diskTemps);
                             break;
                     }
+                }
+
+                if (primaryGpu is not null)
+                {
+                    UpdateHardwareRecursive(primaryGpu);
+                    ExtractGpuSensors(
+                        primaryGpu,
+                        out gpuName,
+                        out gpuUsagePercent,
+                        out gpuTempC,
+                        out gpuVramUsedMb,
+                        out gpuVramTotalMb);
                 }
 
                 return new KernelSensorReading(
@@ -196,71 +206,76 @@ public sealed class LibreHardwareProvider : IKernelSensorProvider
         }
     }
 
+    private static int GetGpuPriority(IHardware hardware)
+    {
+        var name = hardware.Name ?? string.Empty;
+
+        return hardware.HardwareType switch
+        {
+            HardwareType.GpuNvidia => 3,
+            HardwareType.GpuAmd => name.Contains("Radeon(TM) Graphics", StringComparison.OrdinalIgnoreCase) ||
+                                   name.Contains("Integrated", StringComparison.OrdinalIgnoreCase)
+                ? 1
+                : 3,
+            HardwareType.GpuIntel => name.Contains("Arc", StringComparison.OrdinalIgnoreCase) ? 2 : 1,
+            _ => 0
+        };
+    }
+
     private static void ExtractGpuSensors(
         IHardware hardware,
-        ref string? gpuName,
-        ref double? gpuUsagePercent,
-        ref double? gpuTempC,
-        ref double? gpuVramUsedMb,
-        ref double? gpuVramTotalMb)
+        out string? gpuName,
+        out double? gpuUsagePercent,
+        out double? gpuTempC,
+        out double? gpuVramUsedMb,
+        out double? gpuVramTotalMb)
     {
-        if (gpuName is null && !string.IsNullOrWhiteSpace(hardware.Name))
+        gpuName = !string.IsNullOrWhiteSpace(hardware.Name) ? hardware.Name.Trim() : null;
+        gpuUsagePercent = null;
+        gpuTempC = null;
+        gpuVramUsedMb = null;
+        gpuVramTotalMb = null;
+
+        var load = hardware.Sensors.FirstOrDefault(s =>
+            s.SensorType == SensorType.Load &&
+            IsFinite(s.Value) &&
+            s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase))
+            ?? hardware.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Load && IsFinite(s.Value));
+
+        if (load?.Value is float loadVal)
         {
-            gpuName = hardware.Name.Trim();
+            gpuUsagePercent = Math.Round(Math.Clamp((double)loadVal, 0.0, 100.0), 1);
         }
 
-        if (gpuUsagePercent is null)
-        {
-            var load = hardware.Sensors.FirstOrDefault(s =>
-                s.SensorType == SensorType.Load &&
-                IsFinite(s.Value) &&
-                s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase))
-                ?? hardware.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Load && IsFinite(s.Value));
+        var temp = hardware.Sensors.FirstOrDefault(s =>
+            s.SensorType == SensorType.Temperature &&
+            IsFinite(s.Value) &&
+            s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase))
+            ?? hardware.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Temperature && IsFinite(s.Value));
 
-            if (load?.Value is float v)
-            {
-                gpuUsagePercent = Math.Round(Math.Clamp((double)v, 0.0, 100.0), 1);
-            }
+        if (temp?.Value is float tempVal)
+        {
+            gpuTempC = Math.Round((double)tempVal, 1);
         }
 
-        if (gpuTempC is null)
-        {
-            var temp = hardware.Sensors.FirstOrDefault(s =>
-                s.SensorType == SensorType.Temperature &&
-                IsFinite(s.Value) &&
-                s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase))
-                ?? hardware.Sensors.FirstOrDefault(s => s.SensorType == SensorType.Temperature && IsFinite(s.Value));
+        var used = hardware.Sensors.FirstOrDefault(s =>
+            s.SensorType == SensorType.SmallData &&
+            IsFinite(s.Value) &&
+            s.Name.Contains("Memory Used", StringComparison.OrdinalIgnoreCase));
 
-            if (temp?.Value is float v)
-            {
-                gpuTempC = Math.Round((double)v, 1);
-            }
+        if (used?.Value is float usedVal)
+        {
+            gpuVramUsedMb = Math.Round(Math.Max(0.0, (double)usedVal), 0);
         }
 
-        if (gpuVramUsedMb is null)
+        var total = hardware.Sensors.FirstOrDefault(s =>
+            s.SensorType == SensorType.SmallData &&
+            IsFinite(s.Value) &&
+            s.Name.Contains("Memory Total", StringComparison.OrdinalIgnoreCase));
+
+        if (total?.Value is float totalVal)
         {
-            var used = hardware.Sensors.FirstOrDefault(s =>
-                s.SensorType == SensorType.SmallData &&
-                IsFinite(s.Value) &&
-                s.Name.Contains("Memory Used", StringComparison.OrdinalIgnoreCase));
-
-            if (used?.Value is float v)
-            {
-                gpuVramUsedMb = Math.Round(Math.Max(0.0, (double)v), 0);
-            }
-        }
-
-        if (gpuVramTotalMb is null)
-        {
-            var total = hardware.Sensors.FirstOrDefault(s =>
-                s.SensorType == SensorType.SmallData &&
-                IsFinite(s.Value) &&
-                s.Name.Contains("Memory Total", StringComparison.OrdinalIgnoreCase));
-
-            if (total?.Value is float v)
-            {
-                gpuVramTotalMb = Math.Round(Math.Max(0.0, (double)v), 0);
-            }
+            gpuVramTotalMb = Math.Round(Math.Max(0.0, (double)totalVal), 0);
         }
     }
 
