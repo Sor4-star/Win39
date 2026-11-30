@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore & Build (Release)
+        run: dotnet build Win39.sln -c Release --nologo
+
+      - name: Run Unit & XAML Validation Tests
+        run: dotnet test Win39.sln -c Release --no-build --nologo --verbosity normal

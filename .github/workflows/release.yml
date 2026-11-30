@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build & Verify Tests
+        run: |
+          dotnet build Win39.sln -c Release --nologo
+          dotnet test Win39.sln -c Release --no-build --nologo
+
+      - name: Publish Single-File Win39.App.exe (win-x64)
+        run: |
+          dotnet publish src/Win39.App/Win39.App.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained false `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false `
+            -o dist/win-x64 `
+            --nologo
+
+      - name: Package Portable Archive & SHA256 Checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist/artifacts -Force | Out-Null
+          Copy-Item dist/win-x64/Win39.App.exe dist/artifacts/Win39.App.exe -Force
+
+          New-Item -ItemType Directory -Path dist/portable-stage -Force | Out-Null
+          Copy-Item dist/win-x64/Win39.App.exe dist/portable-stage/Win39.App.exe -Force
+          Copy-Item README.md dist/portable-stage/README.md -Force
+          Copy-Item LICENSE dist/portable-stage/LICENSE -Force
+          New-Item -ItemType File -Path dist/portable-stage/portable.flag -Force | Out-Null
+
+          Compress-Archive -Path dist/portable-stage/* -DestinationPath dist/artifacts/Win39-win-x64-portable.zip -Force
+
+          $hash = (Get-FileHash dist/artifacts/Win39.App.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Win39.App.exe" | Out-File -FilePath dist/artifacts/Win39.App.exe.sha256 -Encoding ascii -NoNewline
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Win39 ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          body: |
+            ## Win39 — Windows 11 Optimizer, Personalization & Studio
+
+            ### Como executar / How to run
+            - Baixe **`Win39.App.exe`** (executável único) ou **`Win39-win-x64-portable.zip`** (já inclui `portable.flag` para salvar configurações localmente na pasta `./data/`).
+            - Requer **Windows 11 x64** e **[.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0)**.
+          files: |
+            dist/artifacts/Win39.App.exe
+            dist/artifacts/Win39-win-x64-portable.zip
+            dist/artifacts/Win39.App.exe.sha256
