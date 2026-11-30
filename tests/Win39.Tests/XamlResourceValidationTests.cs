@@ -8,6 +8,45 @@ namespace Win39.Tests;
 public sealed class XamlResourceValidationTests
 {
     private static readonly Regex SymbolAttributeRegex = new(@"Symbol=""([^""]+)""", RegexOptions.Compiled);
+    private static readonly Regex StaticResourceRegex = new(@"\{StaticResource\s+([^}\s,]+)\}", RegexOptions.Compiled);
+    private static readonly Regex ResourceKeyDefRegex = new(@"x:Key=""([^""]+)""", RegexOptions.Compiled);
+
+    [Fact]
+    public void AllXamlStaticResources_ExistInAppDictionaries()
+    {
+        var repoRoot = FindRepoRoot();
+        var appDir = Path.Combine(repoRoot, "src", "Win39.App");
+        var xamlFiles = Directory.GetFiles(appDir, "*.xaml", SearchOption.AllDirectories);
+
+        var definedKeys = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in xamlFiles)
+        {
+            var content = File.ReadAllText(file);
+            foreach (Match m in ResourceKeyDefRegex.Matches(content))
+            {
+                definedKeys.Add(m.Groups[1].Value);
+            }
+        }
+
+        var missing = new List<string>();
+        foreach (var file in xamlFiles)
+        {
+            var content = File.ReadAllText(file);
+            foreach (Match m in StaticResourceRegex.Matches(content))
+            {
+                var key = m.Groups[1].Value;
+                if (!definedKeys.Contains(key))
+                {
+                    missing.Add($"{Path.GetRelativePath(repoRoot, file)}: {key}");
+                }
+            }
+        }
+
+        Assert.True(
+            missing.Count == 0,
+            "Undefined StaticResource keys referenced in XAML:" + Environment.NewLine +
+            string.Join(Environment.NewLine, missing));
+    }
 
     [Fact]
     public void AllXamlSymbolIcons_UseValidWpfUiSymbolRegularNames()

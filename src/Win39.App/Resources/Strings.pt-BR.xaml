@@ -176,4 +176,30 @@
     <sys:String x:Key="BtnLoadYasbThemes">Carregar Temas do GitHub</sys:String>
     <sys:String x:Key="BtnApplyYasbTheme">Aplicar Tema</sys:String>
 
+    <!-- System Icons, Hardware Branding & Wallpapers -->
+    <sys:String x:Key="TabIconsLogo">Ícones &amp; Logo</sys:String>
+    <sys:String x:Key="StartLogoCardTitle">Logo do Botão Iniciar (Imagem ou GIF Animado)</sys:String>
+    <sys:String x:Key="StartLogoCardDesc">Escolha uma imagem PNG ou GIF animado para o botão Iniciar da barra de tarefas. O Win39 prepara o arquivo e gera o JSON pronto para colar no mod "Windows 11 Taskbar Styler" do Windhawk.</sys:String>
+    <sys:String x:Key="BtnPickStartLogo">Escolher PNG / GIF</sys:String>
+    <sys:String x:Key="BtnCopyWindhawkJson">Copiar JSON Windhawk</sys:String>
+    <sys:String x:Key="BtnInstallWindhawk">Instalar Windhawk</sys:String>
+    <sys:String x:Key="ShellIconsCardTitle">Ícones do Sistema (Conversão automática PNG/JPG/GIF → ICO)</sys:String>
+    <sys:String x:Key="BtnPickIconImage">Trocar Ícone</sys:String>
+
+    <sys:String x:Key="TabHardwareBranding">Nome de Hardware</sys:String>
+    <sys:String x:Key="CpuBrandingTitle">Nome Cosmético do Processador (CPU)</sys:String>
+    <sys:String x:Key="PersistCpuAtLogon">Manter após reiniciar (cria tarefa leve no logon)</sys:String>
+    <sys:String x:Key="GpuBrandingTitle">Nome Cosmético da Placa de Vídeo (GPU)</sys:String>
+    <sys:String x:Key="OemBrandingTitle">Informações OEM (Configurações &gt; Sistema &gt; Sobre)</sys:String>
+    <sys:String x:Key="OemManufacturerLabel">Fabricante (ex.: Hatsune Miku Edition)</sys:String>
+    <sys:String x:Key="OemModelLabel">Modelo do PC (ex.: Win39 Custom Rig)</sys:String>
+    <sys:String x:Key="BtnPickOemLogo">Escolher Logo OEM</sys:String>
+    <sys:String x:Key="RamBrandingNote">Nota sobre RAM: a quantidade física de RAM é lida diretamente do kernel/SMBIOS pelo Windows e não pode ser falsificada apenas pelo Registro de forma segura — CPU, GPU e OEM acima são 100% reversíveis.</sys:String>
+
+    <sys:String x:Key="TabWallpapers">Wallpapers</sys:String>
+    <sys:String x:Key="BtnSearchWallpapers">Buscar</sys:String>
+    <sys:String x:Key="BtnOpenWallpapersFolder">Abrir Pasta</sys:String>
+    <sys:String x:Key="BtnApplyWallpaper">Baixar &amp; Aplicar</sys:String>
+    <sys:String x:Key="BtnDownloadOnly">Baixar</sys:String>
+
 </ResourceDictionary>

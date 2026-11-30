@@ -112,6 +112,9 @@ public partial class App : Application
         // Personalization
         services.AddSingleton<NativePersonalizationService>();
         services.AddSingleton<ThirdPartyModService>();
+        services.AddSingleton<SystemIconService>();
+        services.AddSingleton<SystemBrandingService>();
+        services.AddSingleton<WallpaperService>(sp => new WallpaperService(sp.GetRequiredService<ILogService>()));
         services.AddSingleton<YasbService>(sp => new YasbService(
             sp.GetRequiredService<WingetService>(),
             sp.GetRequiredService<ILogService>()));
@@ -137,6 +140,7 @@ public partial class App : Application
         services.AddSingleton<TweaksViewModel>();
         services.AddSingleton<PersonalizationViewModel>();
         services.AddSingleton<YasbViewModel>();
+        services.AddSingleton<AestheticsViewModel>();
         services.AddSingleton<MonitorViewModel>();
         services.AddSingleton<DriversViewModel>();
         services.AddSingleton<SettingsProfilesViewModel>();

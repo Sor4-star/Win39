@@ -176,4 +176,30 @@
     <sys:String x:Key="BtnLoadYasbThemes">Load GitHub Themes</sys:String>
     <sys:String x:Key="BtnApplyYasbTheme">Apply Theme</sys:String>
 
+    <!-- System Icons, Hardware Branding & Wallpapers -->
+    <sys:String x:Key="TabIconsLogo">Icons &amp; Logo</sys:String>
+    <sys:String x:Key="StartLogoCardTitle">Start Button Logo (Image or Animated GIF)</sys:String>
+    <sys:String x:Key="StartLogoCardDesc">Pick a PNG or animated GIF for the Windows 11 Start button. Win39 stages the media and generates ready-to-paste JSON for Windhawk's "Windows 11 Taskbar Styler" mod.</sys:String>
+    <sys:String x:Key="BtnPickStartLogo">Pick PNG / GIF</sys:String>
+    <sys:String x:Key="BtnCopyWindhawkJson">Copy Windhawk JSON</sys:String>
+    <sys:String x:Key="BtnInstallWindhawk">Install Windhawk</sys:String>
+    <sys:String x:Key="ShellIconsCardTitle">Windows Shell Icons (Auto PNG/JPG/GIF → ICO)</sys:String>
+    <sys:String x:Key="BtnPickIconImage">Change Icon</sys:String>
+
+    <sys:String x:Key="TabHardwareBranding">Hardware Names</sys:String>
+    <sys:String x:Key="CpuBrandingTitle">Cosmetic Processor Name (CPU)</sys:String>
+    <sys:String x:Key="PersistCpuAtLogon">Keep after reboot (creates lightweight logon task)</sys:String>
+    <sys:String x:Key="GpuBrandingTitle">Cosmetic Graphics Card Name (GPU)</sys:String>
+    <sys:String x:Key="OemBrandingTitle">OEM Information (Settings &gt; System &gt; About)</sys:String>
+    <sys:String x:Key="OemManufacturerLabel">Manufacturer (e.g., Hatsune Miku Edition)</sys:String>
+    <sys:String x:Key="OemModelLabel">PC Model (e.g., Win39 Custom Rig)</sys:String>
+    <sys:String x:Key="BtnPickOemLogo">Pick OEM Logo</sys:String>
+    <sys:String x:Key="RamBrandingNote">Note on RAM: physical RAM capacity is read directly from the kernel/SMBIOS by Windows and cannot be safely spoofed via Registry alone — CPU, GPU, and OEM branding above are 100% reversible.</sys:String>
+
+    <sys:String x:Key="TabWallpapers">Wallpapers</sys:String>
+    <sys:String x:Key="BtnSearchWallpapers">Search</sys:String>
+    <sys:String x:Key="BtnOpenWallpapersFolder">Open Folder</sys:String>
+    <sys:String x:Key="BtnApplyWallpaper">Download &amp; Apply</sys:String>
+    <sys:String x:Key="BtnDownloadOnly">Download</sys:String>
+
 </ResourceDictionary>
