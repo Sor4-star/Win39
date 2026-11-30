@@ -12,10 +12,6 @@
 
         <!-- Header -->
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
-            <StackPanel DockPanel.Dock="Left">
-                <TextBlock Text="{DynamicResource PersonalizationTitle}" Style="{StaticResource Win39PageTitleStyle}" />
-                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Win39SubtitleStyle}" />
-            </StackPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Style="{StaticResource Win39GlassButtonStyle}"
                         Command="{Binding RefreshCommand}"
@@ -32,6 +28,10 @@
                         <TextBlock Text="{DynamicResource RestartExplorer}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
+            </StackPanel>
+            <StackPanel Margin="0,0,16,0">
+                <TextBlock Text="{DynamicResource PersonalizationTitle}" Style="{StaticResource Win39PageTitleStyle}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Win39SubtitleStyle}" TextTrimming="CharacterEllipsis" />
             </StackPanel>
         </DockPanel>
 

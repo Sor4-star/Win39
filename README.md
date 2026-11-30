@@ -2,35 +2,38 @@
 
 <img src="docs/assets/banner.png" alt="Win39 Banner" width="100%" />
 
-# Win39 — Windows 11 Optimizer, Personalization & Studio
+# Win39
 
-Utilitário completo de otimização, debloat, personalização avançada, monitoramento de hardware, gerenciamento de drivers e estúdio criativo para **Windows 11 x64**, com interface **Glassmorphism** inspirada na Hatsune Miku (`39 = Mi-Ku`), troca instantânea de skins e idioma (`PT-BR / EN-US`).
+Utilitário desktop para **Windows 11 x64** que reúne pós-instalação via Winget, tweaks reversíveis com backup de linha de base, monitoramento de hardware, gerenciamento de drivers e estúdio de personalização em uma única interface WPF.
 
-[![Release](https://img.shields.io/github/v/release/Sor4-star/Win39?color=39C5BB&style=for-the-badge)](https://github.com/Sor4-star/Win39/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/Sor4-star/Win39/ci.yml?branch=main&style=for-the-badge&label=CI%20Build)](https://github.com/Sor4-star/Win39/actions/workflows/ci.yml)
-[![Downloads](https://img.shields.io/github/downloads/Sor4-star/Win39/total?color=E12885&style=for-the-badge)](https://github.com/Sor4-star/Win39/releases)
-[![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/download/dotnet/10.0)
-[![Windows 11](https://img.shields.io/badge/Windows%2011-x64-0078D6?style=for-the-badge&logo=windows)](https://www.microsoft.com/windows)
-[![License: MIT](https://img.shields.io/badge/License-MIT-39C5BB?style=for-the-badge)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Sor4-star/Win39?color=39C5BB&style=flat-square)](https://github.com/Sor4-star/Win39/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/Sor4-star/Win39/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Sor4-star/Win39/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-39C5BB?style=flat-square)](LICENSE)
 
-[**Download (GitHub Releases)**](https://github.com/Sor4-star/Win39/releases/latest) • [**Recursos**](#-recursos--features) • [**Capturas de Tela**](#-capturas-de-tela--screenshots) • [**Compilação & Releases**](#-compilação-e-novos-releases)
+[Download (Releases)](https://github.com/Sor4-star/Win39/releases/latest) • [Por que existe](#por-que-existe) • [O que ele não faz](#o-que-ele-n%C3%A3o-faz) • [Riscos conhecidos](#riscos-conhecidos-e-seguran%C3%A7a) • [Compilação](#compila%C3%A7%C3%A3o-e-releases)
 
 </div>
 
 ---
 
-## 📦 Download e Uso Rápido
+## Por que existe
 
-Baixe a versão mais recente na página oficial de **[Releases](https://github.com/Sor4-star/Win39/releases/latest)**:
+Depois de formatar ou configurar uma máquina nova com Windows 11, o processo costuma envolver dezenas de scripts soltos, instaladores manuais e ajustes de registro difíceis de reverter. O Win39 nasceu para concentrar esse fluxo em um único aplicativo transparente: instalar pacotes via `winget`, aplicar tweaks com backup prévio para reversão, inspecionar hardware/drivers e ajustar o visual do sistema sem depender de scripts obscuros.
 
-- **`Win39.App.exe`** — Executável único pronto para usar.
-- **`Win39-win-x64-portable.zip`** — Pacote portátil contendo `Win39.App.exe`, `README.md`, `LICENSE` e `portable.flag` (salva configurações e backups localmente em `./data/`).
+---
+
+## Download e Uso Rápido
+
+Baixe a versão mais recente na página de **[Releases](https://github.com/Sor4-star/Win39/releases/latest)**:
+
+- **`Win39.App.exe`** — Executável único pronto para uso.
+- **`Win39-win-x64-portable.zip`** — Pacote portátil com `Win39.App.exe`, `README.md`, `LICENSE` e `portable.flag` (grava configurações e backups em `./data/`).
 
 > **Requisito:** Windows 11 x64 com **[.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0)**.
 
 ---
 
-## 📸 Capturas de Tela / Screenshots
+## Capturas de Tela
 
 | Painel do Sistema (`Classic Miku`) | Estúdio Wallpaper & Seletor HSV/HSB |
 | :---: | :---: |
@@ -41,67 +44,60 @@ Baixe a versão mais recente na página oficial de **[Releases](https://github.c
 | <img src="docs/assets/screenshot-monitor.png" alt="Monitor de Hardware em Tempo Real" width="100%" /> | <img src="docs/assets/screenshot-appstore.png" alt="Loja de Apps via Winget" width="100%" /> |
 
 <details>
-<summary><b>🌸 Visualizar Skin Sakura Miku (Troca Instantânea)</b></summary>
+<summary><b>Visualizar Skin Sakura Miku (troca instantânea)</b></summary>
 <br />
 <img src="docs/assets/screenshot-sakura-skin.png" alt="Painel com Skin Sakura Miku" width="100%" />
 </details>
 
 ---
 
-## ✨ Recursos / Features
+## Recursos Principais
 
-### 🚀 Pós-Instalação & Loja de Apps
-- **Assistente Pós-Instalação (4 passos):** Ponto de Restauração do Windows → Preset de Apps (Winget) → Perfil de Debloat & Personalização → Revisão e Aplicação com barra de progresso ao vivo.
-- **Loja de Apps (Winget):** Catálogo curado com **82+ aplicativos**, presets **Essenciais**, **Gamer** e **Dev**, fila de instalação múltipla, aba **Atualizações (`winget upgrade`)** e reparo em 1 clique do Winget (`Microsoft.DesktopAppInstaller`).
-
-### 🛠️ Tweaks & Debloat Seguro
-- Perfis **Safe**, **Balanced** e **Gamer** com backup automático de linha de base (`backups/tweaks-backup.json`) e opção de Ponto de Restauração.
-- **Reverter** individual para cada ajuste e **Restaurar Padrões do Backup**.
-- Serviços críticos de segurança e atualização (`WinDefend`, `wuauserv`, `TrustedInstaller`, etc.) são protegidos e nunca desativados.
-
-### 🎨 Personalização Avançada & Estúdio Wallpaper
-- **Ajustes Nativos do Windows 11:** Menu de contexto clássico, alinhamento da barra de tarefas, ocultação de Widgets/Busca/Visão de Tarefas/Copilot, modo escuro de Sistema e Apps, extensões de arquivo, arquivos ocultos, transparência e **Reiniciar Explorer** em 1 clique.
-- **Mods de Terceiros & YASB:** Instalação e gerenciamento de Windhawk, TranslucentTB, ExplorerPatcher, Nilesoft Shell e Mica For Everyone, além de galeria integrada de **temas YASB**.
-- **Ícones, Logo do Iniciar & Branding Cosmético:** Substituição guiada de logo do botão Iniciar (via Windhawk/config) e personalização cosmética de exibição de CPU, RAM, múltiplas GPUs e informações OEM.
-- **Hub de Mídia Contextual (WebView2) & Mods de Janela (DWM/Mica):** Busque imagens, GIFs, cursores, sons e wallpapers animados (Tenor, Pinterest, Giphy, MoeWalls, Wallhaven, RW Designer, MyInstants) direto no app e ajuste arredondamento de cantos, backdrop Mica/Acrylic e cor de destaque DWM.
-- **Estúdio Wallpaper Multicamada:**
-  - Adicione **múltiplos PNGs** (locais ou da web) com remoção de fundo/chroma-key (`None`, `AutoCorner`, `RemoveBlack`, `RemoveWhite`) e controle de tolerância.
-  - Adicione **múltiplos textos**, **formas geométricas** (`RoundedRect`, `Rectangle`, `Circle`, `Ellipse`, `Triangle`, `Star`, `Diamond`, `Hexagon`, `Line`) e **decorações** (`CyberGrid`, `CornerBrackets`, `Scanlines`, `BokehCircles`, `RadialGlow`, `NeonFrame`, `DiagonalStripes`, `Starfield`).
-  - Controle individual de **transparência**, preenchimento, escala, rotação, brilho neon e **posicionamento interativo por arrastar e scroll** no preview.
-  - **Seletor de cores HSV / HSB por sliders** com gradientes em tempo real, entrada `#RRGGBB` e atalhos rápidos.
-  - Exportação em **1080p / 1440p / 4K**, aplicação na Área de Trabalho/Tela de Bloqueio e upload opcional para **Catbox**.
-
-### 📊 Monitor de Hardware & Drivers
-- **Monitor em Tempo Real:** Gráficos sparkline WPF nativos (CPU, RAM, Rede), GPUs, armazenamento, Top 10 Processos e inventário WMI copiável — rodando em **User-Mode por padrão** (zero drivers kernel vulneráveis) e com suporte opcional ao driver assinado **PawnIO** (`namazso.PawnIO`).
-- **Drivers & Dispositivos:** Inventário PnP com dispositivos com erro em destaque, busca de drivers via **Windows Update Agent (WUA)**, recomendações de **GPU e Chipset** e backup/restauração via `pnputil`.
+- **Assistente Pós-Instalação (4 passos):** Criação de Ponto de Restauração do Windows, seleção de apps via Winget, perfil de tweaks/personalização e aplicação com log ao vivo.
+- **Loja de Apps (Winget):** Catálogo curado com 82+ aplicativos, presets (`Essenciais`, `Gamer`, `Dev`), fila de instalação, aba de atualizações (`winget upgrade`) e reparo do `Microsoft.DesktopAppInstaller`.
+- **Tweaks e Debloat Reversíveis:** Perfis `Safe`, `Balanced` e `Gamer` com gravação de linha de base em `tweaks-backup.json` (somente chaves/serviços presentes no catálogo podem ser revertidos).
+- **Personalização & Estúdio Wallpaper:** Ajustes nativos do Windows 11, integração com Windhawk / TranslucentTB / YASB, branding cosmético, hub de mídia embutido (WebView2) e compositor multicamada com exportação em 1080p/1440p/4K.
+- **Monitor de Hardware & Drivers:** Sparklines WPF nativos em user-mode (CPU, RAM, rede), inventário PnP, consulta via Windows Update Agent (`WUA`) e backup/restauração via `pnputil`.
+- **Skins e Idiomas:** `Classic Miku`, `Sakura Miku`, `Snow Miku`, skins customizadas em `skins/*.json` e alternância ao vivo entre `PT-BR` e `EN-US`.
 
 ---
 
-## 🌸 Skins & Portabilidade
+## O que ele NÃO faz
 
-| Skin | Paleta | Estilo |
-| :--- | :--- | :--- |
-| **Classic Miku** | `#39C5BB` / `#E12885` | Dark Glass |
-| **Sakura Miku** | `#FF6B9D` / `#FFB7C5` | Light Glass |
-| **Snow Miku** | `#7EC8E3` / `#E0F7FA` | Dark Frosted Glass |
-| **Skins Customizadas** | Arquivos `*.json` em `skins/` | Carregamento ao vivo |
-
-- **Idioma em Tempo Real:** Alterne instantaneamente entre `PT-BR` e `EN-US` na barra superior.
-- **Modo Portátil:** Crie um arquivo vazio chamado `portable.flag` ao lado do `Win39.App.exe` (ou baixe o `.zip` portátil do Release) para manter todos os dados em `./data/`.
+- **Não desativa proteções críticas do Windows:** Serviços como `WinDefend`, `WdNisSvc`, `Sense`, `SecurityHealthService`, `wuauserv` e `TrustedInstaller` são bloqueados contra desativação.
+- **Não envia telemetria própria:** O aplicativo não possui analytics, rastreamento ou coleta de dados em segundo plano.
+- **Não faz upload nem altera configs externas sem aviso:** Envio de imagens para o `catbox.moe`, aplicação de temas comunitários do YASB e instalação de pacotes Winget fora do catálogo em perfis importados exigem confirmação explícita.
+- **Não carrega driver kernel por padrão:** O monitoramento usa métricas user-mode nativas do Windows; a biblioteca `LibreHardwareMonitorLib` (`0.9.6`) só é acionada se o driver assinado **PawnIO** (`namazso.PawnIO`) estiver instalado no sistema.
 
 ---
 
-## 🔒 Segurança & UAC
+## Riscos Conhecidos e Segurança
 
-- O Win39 solicita elevação UAC (`requireAdministrator`) uma única vez ao iniciar para executar alterações de registro, serviços, `pnputil` e pontos de restauração sem prompts repetidos.
-- Quando iniciado como administrador sob uma conta diferente do usuário logado interativamente, exibe um banner de aviso informando o escopo de `HKCU`.
-- **Zero drivers kernel vulneráveis embutidos (`WinRing0` nunca é utilizado).**
+- **Elevação UAC (`requireAdministrator`):** O app solicita privilégios administrativos ao iniciar para alterar registro, serviços, `pnputil` e pontos de restauração. Quando executado sob uma conta admin diferente do usuário interativo, um banner alerta sobre o escopo de `HKCU`.
+- **Binário não assinado:** Como o `.exe` ainda não possui certificado de assinatura de código, o Windows SmartScreen pode exibir aviso na primeira execução. Confira o arquivo `.sha256` publicado em cada Release.
+- **Persistência opcional no logon (`Win39-CpuBranding`):** Se você ativar a opção de persistir o nome cosmético da CPU no logon, o Win39 cria a tarefa agendada `Win39-CpuBranding` com `/RL HIGHEST` apontando para `cpu-branding.ps1` em `%ProgramData%\Win39\backups\` (protegido por ACL de administrador fora do modo portátil). Ao restaurar o nome da CPU, a tarefa e o script são removidos.
+- **Armazenamento protegido de backups:** Fora do modo portátil, o arquivo `tweaks-backup.json` fica em `%ProgramData%\Win39\backups\` com ACL restrita a `Administrators` e `SYSTEM`, e o revert valida cada entrada contra o `tweaks-catalog.json`.
+- **Navegador embutido (WebView2):** A navegação é restrita a uma lista de domínios dos portais de mídia (`tenor.com`, `pinterest.com`, `pinimg.com`, `giphy.com`, `rw-designer.com`, `myinstants.com`, `moewalls.com`, `wallhaven.cc`), com DevTools desabilitado e popups bloqueados.
+- **YASB sem elevação:** Temas YASB são aceitos apenas de `https://raw.githubusercontent.com/amnweb/yasb-themes/...` após confirmação, e o processo `yasb.exe` é reiniciado sem elevação via `explorer.exe`.
 
 ---
 
-## 🛠️ Compilação e Novos Releases
+## Como foi feito
 
-**Pré-requisitos para desenvolvimento:** Windows 11 x64 e [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+Este projeto foi desenvolvido com auxílio de IA (**Gemini** no **Antigravity**), com geração inicial de arquitetura, serviços e interface acompanhada, revisada e testada no repositório pelo autor.
+
+Posteriormente, o código passou por uma revisão dedicada de segurança e qualidade, resultando no endurecimento de:
+- armazenamento e validação do `tweaks-backup.json` contra o catálogo;
+- execução de processos via `ArgumentList` e validação estrita de IDs do Winget;
+- restrição de URLs e reinicialização sem elevação do YASB;
+- bloqueio de domínios e desativação do DevTools no WebView2 embutido;
+- gravação do script de logon da CPU em arquivo protegido por ACL.
+
+---
+
+## Compilação e Releases
+
+**Pré-requisitos:** Windows 11 x64 e [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 # Compilar solução em Release
@@ -114,16 +110,10 @@ dotnet test Win39.sln -c Release --no-build
 dotnet publish src/Win39.App/Win39.App.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/win-x64
 ```
 
-### Publicando uma nova versão no GitHub Releases
-O repositório inclui workflows automatizados em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) e [`.github/workflows/release.yml`](.github/workflows/release.yml). Para compilar, testar e publicar um novo Release oficial automaticamente:
-
-```powershell
-git tag -a v1.0.1 -m "Win39 v1.0.1"
-git push origin v1.0.1
-```
+Os workflows em [`.github/workflows/ci.yml`](.github/workflows/ci.yml) e [`.github/workflows/release.yml`](.github/workflows/release.yml) automatizam build, testes, geração do `.exe` / `.zip` portátil, checksum SHA-256 e atestação de proveniência (`attest-build-provenance`) ao publicar uma tag `v*`.
 
 ---
 
-## 📄 Licença
+## Licença
 
 Distribuído sob a licença **MIT**. Veja [LICENSE](LICENSE) para mais detalhes.

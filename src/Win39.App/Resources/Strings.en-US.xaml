@@ -46,6 +46,8 @@
     <sys:String x:Key="UacMismatchWarning">Running elevated under a different administrator account than the signed-in user. Per-user (HKCU) tweaks will target the elevated admin account.</sys:String>
     <sys:String x:Key="ToggleLogConsole">Console</sys:String>
     <sys:String x:Key="OpenWizard">Post-Install Wizard</sys:String>
+    <sys:String x:Key="LaunchWizardAction">Start Wizard</sys:String>
+    <sys:String x:Key="NetworkCardSubtitle">Active network monitoring</sys:String>
 
     <!-- Dashboard -->
     <sys:String x:Key="DashboardTitle">System Dashboard</sys:String>

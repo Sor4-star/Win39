@@ -175,7 +175,9 @@ public sealed partial class PersonalizationViewModel : ObservableObject
                 mod.IsInstalled = modStates.TryGetValue(mod.Id, out var installed) && installed;
             }
 
-            StatusMessage = "Personalization states refreshed.";
+            StatusMessage = _localization.CurrentLanguage.StartsWith("en", StringComparison.OrdinalIgnoreCase)
+                ? "Personalization states refreshed."
+                : "Estados de personalização atualizados.";
         }
         finally
         {

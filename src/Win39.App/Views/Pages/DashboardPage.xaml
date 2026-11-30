@@ -35,7 +35,7 @@
                             Margin="16,0,0,0">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Sparkle24" FontSize="16" Margin="0,0,8,0" />
-                            <TextBlock Text="{DynamicResource PostInstallWizard}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource LaunchWizardAction}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <StackPanel>
@@ -83,7 +83,7 @@
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource Win39AccentPrimaryBrush}"
                                    TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding DataRootPath}"
+                        <TextBlock Text="{DynamicResource NetworkCardSubtitle}"
                                    Style="{StaticResource Win39SubtitleStyle}"
                                    Margin="0,10,0,0"
                                    TextTrimming="CharacterEllipsis" />

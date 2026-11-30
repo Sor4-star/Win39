@@ -46,6 +46,8 @@
     <sys:String x:Key="UacMismatchWarning">Executando elevado em uma conta de administrador diferente do usuário logado. Ajustes por usuário (HKCU) afetarão a conta elevada.</sys:String>
     <sys:String x:Key="ToggleLogConsole">Console</sys:String>
     <sys:String x:Key="OpenWizard">Assistente Pós-Instalação</sys:String>
+    <sys:String x:Key="LaunchWizardAction">Iniciar Assistente</sys:String>
+    <sys:String x:Key="NetworkCardSubtitle">Monitoramento de rede ativo</sys:String>
 
     <!-- Dashboard -->
     <sys:String x:Key="DashboardTitle">Painel do Sistema</sys:String>
