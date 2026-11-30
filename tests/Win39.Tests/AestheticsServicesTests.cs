@@ -114,6 +114,85 @@ public sealed class AestheticsServicesTests : IDisposable
         Assert.Equal("https://th.wallhaven.cc/small/6l/6l7z67.jpg", items[0].ThumbUrl);
     }
 
+    [Fact]
+    public void SystemBrandingService_EnumeratesAndRenamesMultipleGpusIndependently()
+    {
+        var paths = new AppPaths(_tempDir, _tempDir);
+        var log = new LogService(paths);
+        var reg = new InMemoryRegistry();
+        reg.AddSubKey("HKLM", SystemBrandingService.GpuClassRootSubKey, "0000");
+        reg.AddSubKey("HKLM", SystemBrandingService.GpuClassRootSubKey, "0001");
+        reg.WriteValue("HKLM", SystemBrandingService.GpuClassRootSubKey + @"\0000", "DriverDesc", "AMD Radeon Graphics", "String");
+        reg.WriteValue("HKLM", SystemBrandingService.GpuClassRootSubKey + @"\0001", "DriverDesc", "NVIDIA GeForce RTX 4080", "String");
+
+        var backup = new TweakBackupStore(paths, log);
+        var svc = new SystemBrandingService(reg, backup, new FakeRunner(), log);
+
+        var gpus = svc.ReadAllGpus();
+        Assert.Equal(2, gpus.Count);
+        Assert.Equal("0000", gpus[0].SlotKey);
+        Assert.Equal("0001", gpus[1].SlotKey);
+
+        svc.SetGpuDisplayName("0001", "Miku RTX 3939");
+        var updated = svc.ReadAllGpus();
+        Assert.Equal("AMD Radeon Graphics", updated[0].DisplayName);
+        Assert.Equal("Miku RTX 3939", updated[1].DisplayName);
+
+        svc.RestoreGpuDisplayName("0001");
+        Assert.Equal("NVIDIA GeForce RTX 4080", svc.ReadAllGpus()[1].DisplayName);
+    }
+
+    [Fact]
+    public void CursorAndSoundService_AppliesMutesAndRestoresCursorsAndSounds()
+    {
+        var paths = new AppPaths(_tempDir, _tempDir);
+        var log = new LogService(paths);
+        var reg = new InMemoryRegistry();
+        reg.WriteValue("HKCU", CursorAndSoundService.CursorsSubKey, "Arrow", @"C:\Windows\Cursors\aero_arrow.cur", "ExpandString");
+        reg.WriteValue("HKCU", CursorAndSoundService.SoundsSubKeyPrefix + @"DeviceConnect\.Current", "", @"C:\Windows\Media\Windows Hardware Insert.wav", "String");
+
+        var backup = new TweakBackupStore(paths, log);
+        var svc = new CursorAndSoundService(paths, reg, backup, log);
+
+        var fakeCur = Path.Combine(_tempDir, "miku.ani");
+        var fakeWav = Path.Combine(_tempDir, "miku.wav");
+        File.WriteAllBytes(fakeCur, [1, 2, 3, 4]);
+        File.WriteAllBytes(fakeWav, [5, 6, 7, 8]);
+
+        var storedCur = svc.ApplyCursor("Arrow", fakeCur);
+        Assert.Equal(storedCur, svc.GetCurrentCursorPath("Arrow"));
+        svc.RestoreCursor("Arrow");
+        Assert.Equal(@"C:\Windows\Cursors\aero_arrow.cur", svc.GetCurrentCursorPath("Arrow"));
+
+        var storedWav = svc.ApplySound("DeviceConnect", fakeWav);
+        Assert.Equal(storedWav, svc.GetCurrentSoundPath("DeviceConnect"));
+        svc.MuteSound("DeviceConnect");
+        Assert.Equal(string.Empty, svc.GetCurrentSoundPath("DeviceConnect"));
+        svc.RestoreSound("DeviceConnect");
+        Assert.Equal(@"C:\Windows\Media\Windows Hardware Insert.wav", svc.GetCurrentSoundPath("DeviceConnect"));
+    }
+
+    [Fact]
+    public void SystemIconService_ApplyAndRestoreStartButtonInWindhawk()
+    {
+        var paths = new AppPaths(_tempDir, _tempDir);
+        var log = new LogService(paths);
+        var reg = new InMemoryRegistry();
+        var backup = new TweakBackupStore(paths, log);
+        var svc = new SystemIconService(paths, reg, backup, log);
+
+        var fakeGif = Path.Combine(_tempDir, "miku.gif");
+        File.WriteAllBytes(fakeGif, [0x47, 0x49, 0x46, 0x38]);
+
+        svc.ApplyStartButtonToWindhawk(fakeGif);
+        var styleVal = reg.ReadValue("HKLM", SystemIconService.WindhawkTaskbarStylerSettingsSubKey, "controlStyles[1].styles[0]");
+        Assert.True(styleVal.Exists);
+        Assert.Contains("ImageBrush", styleVal.Value?.ToString() ?? string.Empty);
+
+        svc.RestoreStartButtonInWindhawk();
+        Assert.False(reg.ReadValue("HKLM", SystemIconService.WindhawkTaskbarStylerSettingsSubKey, "controlStyles[1].styles[0]").Exists);
+    }
+
     private sealed class FakeRunner : ICommandRunner
     {
         public List<string> Calls { get; } = [];
@@ -127,7 +206,23 @@ public sealed class AestheticsServicesTests : IDisposable
     private sealed class InMemoryRegistry : IRegistryAccessor
     {
         private readonly Dictionary<string, (object Value, string Kind)> _values = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, List<string>> _subKeys = new(StringComparer.OrdinalIgnoreCase);
         private static string K(string h, string s, string v) => $"{h}\\{s}::{v}";
+
+        public void AddSubKey(string hive, string parent, string child)
+        {
+            var key = $"{hive}\\{parent}";
+            if (!_subKeys.TryGetValue(key, out var list))
+            {
+                list = [];
+                _subKeys[key] = list;
+            }
+
+            list.Add(child);
+        }
+
+        public IReadOnlyList<string> GetSubKeyNames(string hive, string subKey) =>
+            _subKeys.TryGetValue($"{hive}\\{subKey}", out var list) ? list : [];
 
         public RegistryValueSnapshot ReadValue(string hive, string subKey, string valueName) =>
             _values.TryGetValue(K(hive, subKey, valueName), out var e)

@@ -338,16 +338,25 @@
                                     <Button Content="{DynamicResource BtnPickStartLogo}"
                                             Style="{StaticResource Win39PrimaryButtonStyle}"
                                             Command="{Binding PickStartButtonMediaCommand}"
-                                            Margin="0,0,8,0" />
+                                            Margin="0,0,8,6" />
+                                    <Button Content="{DynamicResource BtnApplyStartWindhawk}"
+                                            Style="{StaticResource Win39PrimaryButtonStyle}"
+                                            Command="{Binding ApplyStartLogoToWindhawkCommand}"
+                                            Margin="0,0,8,6" />
+                                    <Button Content="{DynamicResource BtnRevert}"
+                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                            Command="{Binding RestoreStartLogoInWindhawkCommand}"
+                                            Margin="0,0,8,6" />
                                     <Button Content="{DynamicResource BtnCopyWindhawkJson}"
                                             Style="{StaticResource Win39GlassButtonStyle}"
                                             Command="{Binding CopyWindhawkSnippetCommand}"
                                             Visibility="{Binding WindhawkStartSnippet, Converter={StaticResource NullToVis}}"
-                                            Margin="0,0,8,0" />
+                                            Margin="0,0,8,6" />
                                     <Button Content="{DynamicResource BtnInstallWindhawk}"
                                             Style="{StaticResource Win39GlassButtonStyle}"
                                             Command="{Binding InstallWindhawkCommand}"
-                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                            Margin="0,0,0,6" />
                                 </WrapPanel>
                                 <TextBox Text="{Binding WindhawkStartSnippet, Mode=OneWay}"
                                          IsReadOnly="True"
@@ -437,21 +446,36 @@
                             </StackPanel>
                         </controls:GlassCard>
 
-                        <!-- GPU Cosmetic Name -->
+                        <!-- Multi-GPU Cosmetic Names -->
                         <controls:GlassCard Title="{DynamicResource GpuBrandingTitle}" Margin="0,0,0,12">
-                            <DockPanel>
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
-                                    <Button Content="{DynamicResource BtnApply}"
-                                            Style="{StaticResource Win39PrimaryButtonStyle}"
-                                            Command="{Binding ApplyGpuNameCommand}"
-                                            Margin="0,0,6,0" />
-                                    <Button Content="{DynamicResource BtnRevert}"
-                                            Style="{StaticResource Win39GlassButtonStyle}"
-                                            Command="{Binding RestoreGpuNameCommand}" />
-                                </StackPanel>
-                                <TextBox Text="{Binding GpuDisplayName, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource Win39SearchBoxStyle}" />
-                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Gpus}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,4">
+                                            <TextBlock DockPanel.Dock="Left"
+                                                       Text="{Binding SlotLabel}"
+                                                       Width="92"
+                                                       VerticalAlignment="Center"
+                                                       FontFamily="Consolas"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource Win39AccentPrimaryBrush}" />
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="10,0,0,0">
+                                                <Button Content="{DynamicResource BtnApply}"
+                                                        Style="{StaticResource Win39PrimaryButtonStyle}"
+                                                        Command="{Binding DataContext.ApplyGpuItemNameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Margin="0,0,6,0" />
+                                                <Button Content="{DynamicResource BtnRevert}"
+                                                        Style="{StaticResource Win39GlassButtonStyle}"
+                                                        Command="{Binding DataContext.RestoreGpuItemNameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                            <TextBox Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}"
+                                                     Style="{StaticResource Win39SearchBoxStyle}" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </controls:GlassCard>
 
                         <!-- OEM System > About Branding -->
@@ -533,8 +557,30 @@
                                  Style="{StaticResource Win39SearchBoxStyle}" />
                     </DockPanel>
 
-                    <!-- Quick Tag Chips + Status -->
+                    <!-- Quick Tag Chips + Animated/LockScreen Controls + Status -->
                     <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                        <WrapPanel Margin="0,0,0,8">
+                            <Button Content="{DynamicResource BtnPickAnimatedWallpaper}"
+                                    Style="{StaticResource Win39PrimaryButtonStyle}"
+                                    Command="{Binding PickAndApplyAnimatedWallpaperCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                    Padding="12,5"
+                                    FontSize="12"
+                                    Margin="0,0,8,0" />
+                            <Button Content="{DynamicResource BtnInstallLively}"
+                                    Style="{StaticResource Win39GlassButtonStyle}"
+                                    Command="{Binding InstallLivelyCommand}"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}"
+                                    Visibility="{Binding IsLivelyInstalled, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}"
+                                    Padding="12,5"
+                                    FontSize="12"
+                                    Margin="0,0,8,0" />
+                            <Button Content="{DynamicResource BtnRestoreLockScreen}"
+                                    Style="{StaticResource Win39GlassButtonStyle}"
+                                    Command="{Binding RestoreLockScreenCommand}"
+                                    Padding="12,5"
+                                    FontSize="12" />
+                        </WrapPanel>
                         <ItemsControl ItemsSource="{Binding QuickWallpaperTags}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -592,19 +638,26 @@
                                                            FontSize="12"
                                                            Foreground="{DynamicResource Win39AccentPrimaryBrush}" />
                                             </DockPanel>
-                                            <UniformGrid Columns="2">
+                                            <UniformGrid Columns="3">
                                                 <Button Content="{DynamicResource BtnApplyWallpaper}"
                                                         Style="{StaticResource Win39PrimaryButtonStyle}"
-                                                        Padding="8,5"
-                                                        FontSize="11.5"
-                                                        Margin="0,0,4,0"
+                                                        Padding="6,5"
+                                                        FontSize="11"
+                                                        Margin="0,0,3,0"
                                                         Command="{Binding DataContext.DownloadAndApplyWallpaperCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="{DynamicResource BtnApplyLockScreen}"
+                                                        Style="{StaticResource Win39GlassButtonStyle}"
+                                                        Padding="6,5"
+                                                        FontSize="11"
+                                                        Margin="3,0,3,0"
+                                                        Command="{Binding DataContext.DownloadAndApplyLockScreenCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}" />
                                                 <Button Content="{DynamicResource BtnDownloadOnly}"
                                                         Style="{StaticResource Win39GlassButtonStyle}"
-                                                        Padding="8,5"
-                                                        FontSize="11.5"
-                                                        Margin="4,0,0,0"
+                                                        Padding="6,5"
+                                                        FontSize="11"
+                                                        Margin="3,0,0,0"
                                                         Command="{Binding DataContext.DownloadWallpaperOnlyCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                         CommandParameter="{Binding}" />
                                             </UniformGrid>
@@ -615,6 +668,105 @@
                         </ItemsControl>
                     </ScrollViewer>
                 </Grid>
+            </TabItem>
+
+            <!-- Tab 7: Custom Cursors (.cur/.ani) & System Sounds (.wav) -->
+            <TabItem Header="{DynamicResource TabCursorsSounds}">
+                <ScrollViewer DataContext="{Binding Aesthetics}" VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   Foreground="{DynamicResource Win39AccentPrimaryBrush}"
+                                   Margin="0,0,0,10"
+                                   Visibility="{Binding StatusMessage, Converter={StaticResource NullToVis}}" />
+
+                        <!-- Cursors Card -->
+                        <controls:GlassCard Title="{DynamicResource CursorsCardTitle}" Margin="0,0,0,14">
+                            <controls:GlassCard.HeaderAction>
+                                <Button Content="{DynamicResource BtnRestoreAllCursors}"
+                                        Style="{StaticResource Win39GlassButtonStyle}"
+                                        Padding="10,4"
+                                        FontSize="11.5"
+                                        Command="{Binding RestoreAllCursorsCommand}" />
+                            </controls:GlassCard.HeaderAction>
+                            <ItemsControl ItemsSource="{Binding CursorTargets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,9" BorderBrush="{DynamicResource Win39BorderBrush}" BorderThickness="0,0,0,1">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="{DynamicResource BtnPickCursor}"
+                                                            Style="{StaticResource Win39PrimaryButtonStyle}"
+                                                            Padding="12,5"
+                                                            FontSize="12"
+                                                            Margin="0,0,6,0"
+                                                            Command="{Binding DataContext.PickCursorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Content="{DynamicResource BtnRevert}"
+                                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                                            Padding="10,5"
+                                                            FontSize="12"
+                                                            Command="{Binding DataContext.RestoreCursorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Win39TextPrimaryBrush}" />
+                                                    <TextBlock Text="{Binding CurrentPath}" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource Win39TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </controls:GlassCard>
+
+                        <!-- System Sounds Card -->
+                        <controls:GlassCard Title="{DynamicResource SoundsCardTitle}">
+                            <ItemsControl ItemsSource="{Binding SoundTargets}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,9" BorderBrush="{DynamicResource Win39BorderBrush}" BorderThickness="0,0,0,1">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <Button Content="{DynamicResource BtnPlaySound}"
+                                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                                            Padding="10,5"
+                                                            FontSize="12"
+                                                            Margin="0,0,6,0"
+                                                            Command="{Binding DataContext.PreviewSoundCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Content="{DynamicResource BtnPickSound}"
+                                                            Style="{StaticResource Win39PrimaryButtonStyle}"
+                                                            Padding="10,5"
+                                                            FontSize="12"
+                                                            Margin="0,0,6,0"
+                                                            Command="{Binding DataContext.PickSoundCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Content="{DynamicResource BtnMuteSound}"
+                                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                                            Padding="10,5"
+                                                            FontSize="12"
+                                                            Margin="0,0,6,0"
+                                                            Command="{Binding DataContext.MuteSoundCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <Button Content="{DynamicResource BtnRevert}"
+                                                            Style="{StaticResource Win39GlassButtonStyle}"
+                                                            Padding="10,5"
+                                                            FontSize="12"
+                                                            Command="{Binding DataContext.RestoreSoundCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                            CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Win39TextPrimaryBrush}" />
+                                                    <TextBlock Text="{Binding CurrentPath}" FontSize="11" FontFamily="Consolas" Foreground="{DynamicResource Win39TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </controls:GlassCard>
+                    </StackPanel>
+                </ScrollViewer>
             </TabItem>
         </TabControl>
     </Grid>

@@ -201,5 +201,19 @@
     <sys:String x:Key="BtnOpenWallpapersFolder">Open Folder</sys:String>
     <sys:String x:Key="BtnApplyWallpaper">Download &amp; Apply</sys:String>
     <sys:String x:Key="BtnDownloadOnly">Download</sys:String>
+    <sys:String x:Key="BtnApplyStartWindhawk">Apply directly to Windhawk</sys:String>
+    <sys:String x:Key="BtnPickAnimatedWallpaper">Apply MP4 / GIF (Lively)</sys:String>
+    <sys:String x:Key="BtnInstallLively">Install Lively Wallpaper</sys:String>
+    <sys:String x:Key="BtnApplyLockScreen">Lock Screen</sys:String>
+    <sys:String x:Key="BtnRestoreLockScreen">Restore Lock Screen</sys:String>
+
+    <sys:String x:Key="TabCursorsSounds">Cursors &amp; Sounds</sys:String>
+    <sys:String x:Key="CursorsCardTitle">Custom Cursors (.cur / animated .ani)</sys:String>
+    <sys:String x:Key="BtnRestoreAllCursors">Restore All</sys:String>
+    <sys:String x:Key="BtnPickCursor">Pick .cur/.ani</sys:String>
+    <sys:String x:Key="SoundsCardTitle">System Sounds (.wav)</sys:String>
+    <sys:String x:Key="BtnPlaySound">Play</sys:String>
+    <sys:String x:Key="BtnPickSound">Pick .wav</sys:String>
+    <sys:String x:Key="BtnMuteSound">Mute</sys:String>
 
 </ResourceDictionary>

@@ -40,11 +40,77 @@ public sealed partial class SystemIconTargetVm : ObservableObject
     public void NotifyLanguageChanged() => OnPropertyChanged(nameof(Name));
 }
 
+public sealed partial class GpuBrandingItemVm : ObservableObject
+{
+    public GpuBrandingItemVm(GpuBrandingEntry entry)
+    {
+        SlotKey = entry.SlotKey;
+        _displayName = entry.DisplayName;
+    }
+
+    public string SlotKey { get; }
+    public string SlotLabel => $"GPU [{SlotKey}]";
+
+    [ObservableProperty]
+    private string _displayName;
+}
+
+public sealed partial class CursorTargetVm : ObservableObject
+{
+    private readonly LocalizationManager _localization;
+
+    public CursorTargetVm(CursorTarget target, string currentPath, LocalizationManager localization)
+    {
+        Target = target;
+        _currentPath = string.IsNullOrWhiteSpace(currentPath) ? "(Default)" : currentPath;
+        _localization = localization;
+    }
+
+    public CursorTarget Target { get; }
+    public string RegistryValueName => Target.RegistryValueName;
+
+    public string Name =>
+        _localization.CurrentLanguage.StartsWith("en", StringComparison.OrdinalIgnoreCase)
+            ? Target.NameEn
+            : Target.NamePt;
+
+    [ObservableProperty]
+    private string _currentPath;
+
+    public void NotifyLanguageChanged() => OnPropertyChanged(nameof(Name));
+}
+
+public sealed partial class SoundTargetVm : ObservableObject
+{
+    private readonly LocalizationManager _localization;
+
+    public SoundTargetVm(SoundEventTarget target, string currentPath, LocalizationManager localization)
+    {
+        Target = target;
+        _currentPath = string.IsNullOrWhiteSpace(currentPath) ? "(Muted / Default)" : currentPath;
+        _localization = localization;
+    }
+
+    public SoundEventTarget Target { get; }
+    public string EventKey => Target.EventKey;
+
+    public string Name =>
+        _localization.CurrentLanguage.StartsWith("en", StringComparison.OrdinalIgnoreCase)
+            ? Target.NameEn
+            : Target.NamePt;
+
+    [ObservableProperty]
+    private string _currentPath;
+
+    public void NotifyLanguageChanged() => OnPropertyChanged(nameof(Name));
+}
+
 public sealed partial class AestheticsViewModel : ObservableObject
 {
     private readonly SystemIconService _iconService;
     private readonly SystemBrandingService _brandingService;
     private readonly WallpaperService _wallpaperService;
+    private readonly CursorAndSoundService _cursorSoundService;
     private readonly ThirdPartyModService _modService;
     private readonly AppPaths _paths;
     private readonly LocalizationManager _localization;
@@ -54,6 +120,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
         SystemIconService iconService,
         SystemBrandingService brandingService,
         WallpaperService wallpaperService,
+        CursorAndSoundService cursorSoundService,
         ThirdPartyModService modService,
         AppPaths paths,
         LocalizationManager localization,
@@ -62,6 +129,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
         _iconService = iconService;
         _brandingService = brandingService;
         _wallpaperService = wallpaperService;
+        _cursorSoundService = cursorSoundService;
         _modService = modService;
         _paths = paths;
         _localization = localization;
@@ -72,18 +140,31 @@ public sealed partial class AestheticsViewModel : ObservableObject
             IconTargets.Add(new SystemIconTargetVm(target, _iconService.GetCurrentIconPath(target.Id), _localization));
         }
 
+        foreach (var cursor in _cursorSoundService.GetCursorTargets())
+        {
+            CursorTargets.Add(new CursorTargetVm(cursor, _cursorSoundService.GetCurrentCursorPath(cursor.RegistryValueName), _localization));
+        }
+
+        foreach (var sound in _cursorSoundService.GetSoundTargets())
+        {
+            SoundTargets.Add(new SoundTargetVm(sound, _cursorSoundService.GetCurrentSoundPath(sound.EventKey), _localization));
+        }
+
         _localization.LanguageChanged += _ =>
         {
-            foreach (var t in IconTargets)
-            {
-                t.NotifyLanguageChanged();
-            }
+            foreach (var t in IconTargets) t.NotifyLanguageChanged();
+            foreach (var c in CursorTargets) c.NotifyLanguageChanged();
+            foreach (var s in SoundTargets) s.NotifyLanguageChanged();
         };
 
+        IsLivelyInstalled = _wallpaperService.IsLivelyInstalled();
         LoadCurrentBranding();
     }
 
     public ObservableCollection<SystemIconTargetVm> IconTargets { get; } = [];
+    public ObservableCollection<GpuBrandingItemVm> Gpus { get; } = [];
+    public ObservableCollection<CursorTargetVm> CursorTargets { get; } = [];
+    public ObservableCollection<SoundTargetVm> SoundTargets { get; } = [];
     public ObservableCollection<WallpaperItem> Wallpapers { get; } = [];
 
     public string[] QuickWallpaperTags { get; } =
@@ -105,22 +186,17 @@ public sealed partial class AestheticsViewModel : ObservableObject
     [ObservableProperty]
     private string _statusMessage = string.Empty;
 
-    // Start Button Logo (PNG/GIF via Windhawk)
     [ObservableProperty]
     private string _startLogoPath = string.Empty;
 
     [ObservableProperty]
     private string _windhawkStartSnippet = string.Empty;
 
-    // Cosmetic Hardware Branding
     [ObservableProperty]
     private string _cpuDisplayName = string.Empty;
 
     [ObservableProperty]
     private bool _persistCpuNameAtLogon = true;
-
-    [ObservableProperty]
-    private string _gpuDisplayName = string.Empty;
 
     [ObservableProperty]
     private string _oemManufacturer = string.Empty;
@@ -134,12 +210,14 @@ public sealed partial class AestheticsViewModel : ObservableObject
     [ObservableProperty]
     private string _oemLogoPath = string.Empty;
 
-    // Wallpapers
     [ObservableProperty]
     private string _wallpaperQuery = "hatsune miku";
 
     [ObservableProperty]
     private string _selectedResolution = "1920x1080";
+
+    [ObservableProperty]
+    private bool _isLivelyInstalled;
 
     public void LoadCurrentBranding()
     {
@@ -147,11 +225,17 @@ public sealed partial class AestheticsViewModel : ObservableObject
         {
             var snap = _brandingService.ReadCurrent();
             CpuDisplayName = snap.CpuName;
-            GpuDisplayName = snap.GpuName;
             OemManufacturer = snap.OemManufacturer;
             OemModel = snap.OemModel;
             OemSupportUrl = snap.OemSupportUrl;
             OemLogoPath = snap.OemLogoPath;
+
+            Gpus.Clear();
+            var gpus = snap.Gpus ?? _brandingService.ReadAllGpus();
+            foreach (var gpu in gpus)
+            {
+                Gpus.Add(new GpuBrandingItemVm(gpu));
+            }
         }
         catch (Exception ex)
         {
@@ -159,7 +243,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
         }
     }
 
-    // === SYSTEM ICONS ===
+    // === SYSTEM ICONS & START LOGO ===
 
     [RelayCommand]
     private void PickAndApplyIcon(SystemIconTargetVm? targetVm)
@@ -176,19 +260,12 @@ public sealed partial class AestheticsViewModel : ObservableObject
 
         try
         {
-            string storedPath;
-            if (dialog.FileName.EndsWith(".ico", StringComparison.OrdinalIgnoreCase))
-            {
-                storedPath = _iconService.ApplyIconFromIcoFile(targetVm.Id, dialog.FileName);
-            }
-            else
-            {
-                var pngBytes = EncodeImageToSquarePng(dialog.FileName, 256);
-                storedPath = _iconService.ApplyIconFromPngBytes(targetVm.Id, pngBytes);
-            }
+            var storedPath = dialog.FileName.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)
+                ? _iconService.ApplyIconFromIcoFile(targetVm.Id, dialog.FileName)
+                : _iconService.ApplyIconFromPngBytes(targetVm.Id, EncodeImageToSquarePng(dialog.FileName, 256));
 
             targetVm.CurrentIconPath = storedPath;
-            StatusMessage = $"Updated icon for '{targetVm.Name}'! (Restart Explorer if cache doesn't refresh immediately)";
+            StatusMessage = $"Updated icon for '{targetVm.Name}'!";
         }
         catch (Exception ex)
         {
@@ -229,11 +306,47 @@ public sealed partial class AestheticsViewModel : ObservableObject
             var (stored, snippet) = _iconService.StageStartButtonMedia(dialog.FileName);
             StartLogoPath = stored;
             WindhawkStartSnippet = snippet;
-            StatusMessage = "Start button image/GIF staged! Copy the Windhawk JSON below into 'Windows 11 Taskbar Styler'.";
+            StatusMessage = "Start button image/GIF ready! Click 'Apply directly to Windhawk' or copy the JSON.";
         }
         catch (Exception ex)
         {
             StatusMessage = $"Start logo error: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void ApplyStartLogoToWindhawk()
+    {
+        if (string.IsNullOrWhiteSpace(StartLogoPath) || !File.Exists(StartLogoPath))
+        {
+            PickStartButtonMedia();
+            if (string.IsNullOrWhiteSpace(StartLogoPath)) return;
+        }
+
+        try
+        {
+            var modInstalled = _iconService.ApplyStartButtonToWindhawk(StartLogoPath);
+            StatusMessage = modInstalled
+                ? "Applied Start button logo directly to Windhawk Taskbar Styler! (Restart Explorer if needed)"
+                : "Saved settings for Windhawk Taskbar Styler — install Windhawk + 'Windows 11 Taskbar Styler' to activate.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Windhawk apply error: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void RestoreStartLogoInWindhawk()
+    {
+        try
+        {
+            _iconService.RestoreStartButtonInWindhawk();
+            StatusMessage = "Restored original Start button settings in Windhawk.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = ex.Message;
         }
     }
 
@@ -255,7 +368,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
         {
             var ok = await _modService.InstallAsync("windhawk", line => _log.Info("Windhawk", line));
             StatusMessage = ok
-                ? "Windhawk installed! Open it and install 'Windows 11 Taskbar Styler'."
+                ? "Windhawk installed! Open it and enable 'Windows 11 Taskbar Styler'."
                 : "Windhawk installation failed. Check the log console.";
         }
         finally
@@ -264,7 +377,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
         }
     }
 
-    // === COSMETIC HARDWARE BRANDING ===
+    // === COSMETIC HARDWARE BRANDING (CPU + MULTI-GPU + OEM) ===
 
     [RelayCommand]
     private async Task ApplyCpuNameAsync()
@@ -295,7 +408,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
         {
             await _brandingService.RestoreCpuDisplayNameAsync();
             LoadCurrentBranding();
-            StatusMessage = "Original CPU display name restored (reboot to ensure fresh hardware string).";
+            StatusMessage = "Original CPU display name restored.";
         }
         finally
         {
@@ -304,13 +417,13 @@ public sealed partial class AestheticsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ApplyGpuName()
+    private void ApplyGpuItemName(GpuBrandingItemVm? gpu)
     {
-        if (string.IsNullOrWhiteSpace(GpuDisplayName)) return;
+        if (gpu is null || string.IsNullOrWhiteSpace(gpu.DisplayName)) return;
         try
         {
-            _brandingService.SetGpuDisplayName(GpuDisplayName);
-            StatusMessage = $"GPU display name set to '{GpuDisplayName}'!";
+            _brandingService.SetGpuDisplayName(gpu.SlotKey, gpu.DisplayName);
+            StatusMessage = $"GPU [{gpu.SlotKey}] display name set to '{gpu.DisplayName}'!";
         }
         catch (Exception ex)
         {
@@ -319,13 +432,14 @@ public sealed partial class AestheticsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void RestoreGpuName()
+    private void RestoreGpuItemName(GpuBrandingItemVm? gpu)
     {
+        if (gpu is null) return;
         try
         {
-            _brandingService.RestoreGpuDisplayName();
+            _brandingService.RestoreGpuDisplayName(gpu.SlotKey);
             LoadCurrentBranding();
-            StatusMessage = "Original GPU display name restored.";
+            StatusMessage = $"Original GPU [{gpu.SlotKey}] display name restored.";
         }
         catch (Exception ex)
         {
@@ -351,7 +465,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
             var bmpPath = Path.Combine(iconsDir, "oem-logo.bmp");
             SaveImageAsBmp(dialog.FileName, bmpPath, 120);
             OemLogoPath = bmpPath;
-            StatusMessage = $"OEM logo prepared at {bmpPath}. Click 'Apply OEM' to save.";
+            StatusMessage = $"OEM logo prepared at {bmpPath}. Click 'Apply' to save.";
         }
         catch (Exception ex)
         {
@@ -388,7 +502,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
         }
     }
 
-    // === WALLHAVEN WALLPAPERS ===
+    // === WALLHAVEN, LOCK SCREEN & LIVELY ANIMATED WALLPAPERS ===
 
     [RelayCommand]
     public async Task SearchWallpapersAsync(string? overrideQuery = null)
@@ -405,11 +519,7 @@ public sealed partial class AestheticsViewModel : ObservableObject
         {
             var items = await _wallpaperService.SearchWallhavenAsync(WallpaperQuery, SelectedResolution);
             Wallpapers.Clear();
-            foreach (var item in items)
-            {
-                Wallpapers.Add(item);
-            }
-
+            foreach (var item in items) Wallpapers.Add(item);
             StatusMessage = $"Found {Wallpapers.Count} wallpapers.";
         }
         catch (Exception ex)
@@ -428,14 +538,14 @@ public sealed partial class AestheticsViewModel : ObservableObject
     {
         if (item is null || IsBusy) return;
         IsBusy = true;
-        StatusMessage = $"Downloading & applying wallpaper {item.Id} ({item.Resolution})...";
+        StatusMessage = $"Downloading & applying wallpaper {item.Id}...";
         try
         {
             var path = await _wallpaperService.DownloadWallpaperAsync(item);
             var ok = _wallpaperService.ApplyWallpaper(path);
             StatusMessage = ok
-                ? $"Wallpaper applied! Saved to {path}"
-                : $"Downloaded to {path}, but Windows could not apply it automatically.";
+                ? $"Desktop wallpaper applied! Saved to {path}"
+                : $"Downloaded to {path}, could not apply automatically.";
         }
         catch (Exception ex)
         {
@@ -448,11 +558,89 @@ public sealed partial class AestheticsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task DownloadAndApplyLockScreenAsync(WallpaperItem? item)
+    {
+        if (item is null || IsBusy) return;
+        IsBusy = true;
+        StatusMessage = $"Downloading & applying Lock Screen {item.Id}...";
+        try
+        {
+            var path = await _wallpaperService.DownloadWallpaperAsync(item);
+            _wallpaperService.ApplyLockScreenWallpaper(path);
+            StatusMessage = $"Lock Screen wallpaper applied! ({path})";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Lock Screen error: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void RestoreLockScreen()
+    {
+        _wallpaperService.RestoreLockScreenWallpaper();
+        StatusMessage = "Default Windows Lock Screen restored.";
+    }
+
+    [RelayCommand]
+    private async Task InstallLivelyAsync()
+    {
+        if (IsBusy) return;
+        IsBusy = true;
+        StatusMessage = "Installing Lively Wallpaper via Winget...";
+        try
+        {
+            var ok = await _wallpaperService.InstallLivelyWallpaperAsync(line => _log.Info("Lively", line));
+            IsLivelyInstalled = _wallpaperService.IsLivelyInstalled();
+            StatusMessage = ok
+                ? "Lively Wallpaper installed! Now you can pick any MP4/WebM/GIF."
+                : "Lively Wallpaper installation failed.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task PickAndApplyAnimatedWallpaperAsync()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Select Animated Wallpaper (MP4 / WebM / GIF)",
+            Filter = "Videos & GIFs (*.mp4;*.webm;*.mkv;*.gif)|*.mp4;*.webm;*.mkv;*.gif|All files (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog() != true) return;
+
+        IsBusy = true;
+        try
+        {
+            var ok = await _wallpaperService.ApplyAnimatedWallpaperWithLivelyAsync(dialog.FileName);
+            IsLivelyInstalled = _wallpaperService.IsLivelyInstalled();
+            StatusMessage = ok
+                ? $"Animated wallpaper applied via Lively: {Path.GetFileName(dialog.FileName)}"
+                : "Install Lively Wallpaper first using the button above.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Animated wallpaper error: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
     private async Task DownloadWallpaperOnlyAsync(WallpaperItem? item)
     {
         if (item is null || IsBusy) return;
         IsBusy = true;
-        StatusMessage = $"Downloading wallpaper {item.Id}...";
         try
         {
             var path = await _wallpaperService.DownloadWallpaperAsync(item);
@@ -480,6 +668,107 @@ public sealed partial class AestheticsViewModel : ObservableObject
         {
             StatusMessage = ex.Message;
         }
+    }
+
+    // === CURSORS & SYSTEM SOUNDS ===
+
+    [RelayCommand]
+    private void PickCursor(CursorTargetVm? cursor)
+    {
+        if (cursor is null) return;
+        var dialog = new OpenFileDialog
+        {
+            Title = $"Select cursor (.cur / .ani) for {cursor.Name}",
+            Filter = "Windows Cursors (*.cur;*.ani)|*.cur;*.ani|All files (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog() != true) return;
+
+        try
+        {
+            var path = _cursorSoundService.ApplyCursor(cursor.RegistryValueName, dialog.FileName);
+            cursor.CurrentPath = path;
+            StatusMessage = $"Applied custom cursor for '{cursor.Name}'!";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Cursor error: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void RestoreCursor(CursorTargetVm? cursor)
+    {
+        if (cursor is null) return;
+        _cursorSoundService.RestoreCursor(cursor.RegistryValueName);
+        var current = _cursorSoundService.GetCurrentCursorPath(cursor.RegistryValueName);
+        cursor.CurrentPath = string.IsNullOrWhiteSpace(current) ? "(Default)" : current;
+        StatusMessage = $"Restored default cursor for '{cursor.Name}'.";
+    }
+
+    [RelayCommand]
+    private void RestoreAllCursors()
+    {
+        _cursorSoundService.RestoreAllCursors();
+        foreach (var c in CursorTargets)
+        {
+            var current = _cursorSoundService.GetCurrentCursorPath(c.RegistryValueName);
+            c.CurrentPath = string.IsNullOrWhiteSpace(current) ? "(Default)" : current;
+        }
+
+        StatusMessage = "All system cursors restored to Windows defaults.";
+    }
+
+    [RelayCommand]
+    private void PickSound(SoundTargetVm? sound)
+    {
+        if (sound is null) return;
+        var dialog = new OpenFileDialog
+        {
+            Title = $"Select WAV audio for {sound.Name}",
+            Filter = "WAV Audio (*.wav)|*.wav"
+        };
+
+        if (dialog.ShowDialog() != true) return;
+
+        try
+        {
+            var path = _cursorSoundService.ApplySound(sound.EventKey, dialog.FileName);
+            sound.CurrentPath = path;
+            _cursorSoundService.PlayPreviewSound(path);
+            StatusMessage = $"Applied custom sound for '{sound.Name}'!";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Sound error: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void PreviewSound(SoundTargetVm? sound)
+    {
+        if (sound is null) return;
+        var path = _cursorSoundService.GetCurrentSoundPath(sound.EventKey);
+        _cursorSoundService.PlayPreviewSound(path);
+    }
+
+    [RelayCommand]
+    private void MuteSound(SoundTargetVm? sound)
+    {
+        if (sound is null) return;
+        _cursorSoundService.MuteSound(sound.EventKey);
+        sound.CurrentPath = "(Muted)";
+        StatusMessage = $"Muted '{sound.Name}'.";
+    }
+
+    [RelayCommand]
+    private void RestoreSound(SoundTargetVm? sound)
+    {
+        if (sound is null) return;
+        _cursorSoundService.RestoreSound(sound.EventKey);
+        var current = _cursorSoundService.GetCurrentSoundPath(sound.EventKey);
+        sound.CurrentPath = string.IsNullOrWhiteSpace(current) ? "(Muted / Default)" : current;
+        StatusMessage = $"Restored default sound for '{sound.Name}'.";
     }
 
     private static byte[] EncodeImageToSquarePng(string filePath, int maxSize)

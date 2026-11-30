@@ -114,7 +114,12 @@ public partial class App : Application
         services.AddSingleton<ThirdPartyModService>();
         services.AddSingleton<SystemIconService>();
         services.AddSingleton<SystemBrandingService>();
-        services.AddSingleton<WallpaperService>(sp => new WallpaperService(sp.GetRequiredService<ILogService>()));
+        services.AddSingleton<CursorAndSoundService>();
+        services.AddSingleton<WallpaperService>(sp => new WallpaperService(
+            sp.GetRequiredService<ILogService>(),
+            registry: sp.GetRequiredService<IRegistryAccessor>(),
+            winget: sp.GetRequiredService<WingetService>(),
+            runner: sp.GetRequiredService<ICommandRunner>()));
         services.AddSingleton<YasbService>(sp => new YasbService(
             sp.GetRequiredService<WingetService>(),
             sp.GetRequiredService<ILogService>()));

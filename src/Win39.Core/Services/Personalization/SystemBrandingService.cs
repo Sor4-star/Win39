@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading;
@@ -10,18 +12,22 @@ using Win39.Core.Services.Tweaks;
 
 namespace Win39.Core.Services.Personalization;
 
+public sealed record GpuBrandingEntry(string SlotKey, string DisplayName, string SubKey);
+
 public sealed record SystemBrandingSnapshot(
     string CpuName,
     string GpuName,
     string OemManufacturer,
     string OemModel,
     string OemSupportUrl,
-    string OemLogoPath);
+    string OemLogoPath,
+    IReadOnlyList<GpuBrandingEntry>? Gpus = null);
 
 public sealed class SystemBrandingService
 {
     public const string CpuSubKeyPrefix = @"HARDWARE\DESCRIPTION\System\CentralProcessor\";
-    public const string GpuClassSubKey = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000";
+    public const string GpuClassRootSubKey = @"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}";
+    public const string GpuClassSubKey = GpuClassRootSubKey + @"\0000";
     public const string OemSubKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation";
     public const string CpuLogonTaskName = "Win39-CpuBranding";
 
@@ -45,13 +51,46 @@ public sealed class SystemBrandingService
     public SystemBrandingSnapshot ReadCurrent()
     {
         var cpu = ReadString("HKLM", CpuSubKeyPrefix + "0", "ProcessorNameString");
-        var gpu = ReadString("HKLM", GpuClassSubKey, "DriverDesc");
+        var gpus = ReadAllGpus();
+        var gpu = gpus.Count > 0 ? gpus[0].DisplayName : ReadString("HKLM", GpuClassSubKey, "DriverDesc");
         var mfg = ReadString("HKLM", OemSubKey, "Manufacturer");
         var model = ReadString("HKLM", OemSubKey, "Model");
         var url = ReadString("HKLM", OemSubKey, "SupportURL");
         var logo = ReadString("HKLM", OemSubKey, "Logo");
 
-        return new SystemBrandingSnapshot(cpu, gpu, mfg, model, url, logo);
+        return new SystemBrandingSnapshot(cpu, gpu, mfg, model, url, logo, gpus);
+    }
+
+    public IReadOnlyList<GpuBrandingEntry> ReadAllGpus()
+    {
+        var list = new List<GpuBrandingEntry>();
+        var subKeys = _registry.GetSubKeyNames("HKLM", GpuClassRootSubKey);
+
+        foreach (var slot in subKeys.OrderBy(s => s, StringComparer.OrdinalIgnoreCase))
+        {
+            if (slot.Length != 4 || !slot.All(char.IsDigit))
+            {
+                continue;
+            }
+
+            var fullSubKey = $"{GpuClassRootSubKey}\\{slot}";
+            var desc = ReadString("HKLM", fullSubKey, "DriverDesc");
+            if (!string.IsNullOrWhiteSpace(desc))
+            {
+                list.Add(new GpuBrandingEntry(slot, desc, fullSubKey));
+            }
+        }
+
+        if (list.Count == 0)
+        {
+            var fallback = ReadString("HKLM", GpuClassSubKey, "DriverDesc");
+            if (!string.IsNullOrWhiteSpace(fallback))
+            {
+                list.Add(new GpuBrandingEntry("0000", fallback, GpuClassSubKey));
+            }
+        }
+
+        return list;
     }
 
     public async Task SetCpuDisplayNameAsync(string newName, bool persistAtLogon = false, CancellationToken ct = default)
@@ -113,29 +152,37 @@ public sealed class SystemBrandingService
         _log.Info(nameof(SystemBrandingService), "Restored CPU display name and removed logon task.");
     }
 
-    public void SetGpuDisplayName(string newName)
+    public void SetGpuDisplayName(string newName) => SetGpuDisplayName("0000", newName);
+
+    public void SetGpuDisplayName(string slotKey, string newName)
     {
         if (string.IsNullOrWhiteSpace(newName))
         {
             throw new ArgumentException("GPU display name cannot be empty.", nameof(newName));
         }
 
+        var slot = string.IsNullOrWhiteSpace(slotKey) ? "0000" : slotKey.Trim();
+        var subKey = $"{GpuClassRootSubKey}\\{slot}";
         var trimmed = newName.Trim();
-        RecordBaseline("HKLM", GpuClassSubKey, "DriverDesc");
-        _registry.WriteValue("HKLM", GpuClassSubKey, "DriverDesc", trimmed, "String");
-        _log.Info(nameof(SystemBrandingService), $"Updated cosmetic GPU DriverDesc to '{trimmed}'.");
+        RecordBaseline("HKLM", subKey, "DriverDesc");
+        _registry.WriteValue("HKLM", subKey, "DriverDesc", trimmed, "String");
+        _log.Info(nameof(SystemBrandingService), $"Updated cosmetic GPU [{slot}] DriverDesc to '{trimmed}'.");
     }
 
-    public void RestoreGpuDisplayName()
+    public void RestoreGpuDisplayName() => RestoreGpuDisplayName("0000");
+
+    public void RestoreGpuDisplayName(string slotKey)
     {
-        var baseline = _backupStore.GetBaseline(BuildKey("HKLM", GpuClassSubKey, "DriverDesc"));
+        var slot = string.IsNullOrWhiteSpace(slotKey) ? "0000" : slotKey.Trim();
+        var subKey = $"{GpuClassRootSubKey}\\{slot}";
+        var baseline = _backupStore.GetBaseline(BuildKey("HKLM", subKey, "DriverDesc"));
         if (baseline?.OriginalValueJson is not null)
         {
             var original = JsonSerializer.Deserialize<string>(baseline.OriginalValueJson);
             if (!string.IsNullOrWhiteSpace(original))
             {
-                _registry.WriteValue("HKLM", GpuClassSubKey, "DriverDesc", original, "String");
-                _log.Info(nameof(SystemBrandingService), $"Restored original GPU DriverDesc '{original}'.");
+                _registry.WriteValue("HKLM", subKey, "DriverDesc", original, "String");
+                _log.Info(nameof(SystemBrandingService), $"Restored original GPU [{slot}] DriverDesc '{original}'.");
             }
         }
     }

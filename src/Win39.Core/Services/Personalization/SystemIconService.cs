@@ -177,6 +177,78 @@ public sealed class SystemIconService
         return (storedPath, windhawkSnippet);
     }
 
+    public const string WindhawkTaskbarStylerSettingsSubKey =
+        @"SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler\Settings";
+
+    public bool IsWindhawkTaskbarStylerInstalled() =>
+        _registry.KeyExists("HKLM", @"SOFTWARE\Windhawk\Engine\Mods\windows-11-taskbar-styler");
+
+    public bool ApplyStartButtonToWindhawk(string storedMediaPath)
+    {
+        if (!File.Exists(storedMediaPath))
+        {
+            throw new FileNotFoundException("Staged Start button media not found.", storedMediaPath);
+        }
+
+        var uri = new Uri(Path.GetFullPath(storedMediaPath)).AbsoluteUri;
+        var entries = new (string Name, string Value)[]
+        {
+            ("controlStyles[0].target", "Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=StartButton] > Taskbar.TaskListButtonPanel > Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer#Icon"),
+            ("controlStyles[0].styles[0]", "Visibility=Collapsed"),
+            ("controlStyles[1].target", "Taskbar.ExperienceToggleButton#LaunchListButton[AutomationProperties.AutomationId=StartButton] > Taskbar.TaskListButtonPanel"),
+            ("controlStyles[1].styles[0]", $"Background:=<ImageBrush ImageSource=\"{uri}\" Stretch=\"Uniform\" />")
+        };
+
+        foreach (var (name, value) in entries)
+        {
+            var snap = _registry.ReadValue("HKLM", WindhawkTaskbarStylerSettingsSubKey, name);
+            var key = $"windhawk-start:{name}";
+            _backupStore.RecordBaselineIfMissing(
+                key,
+                new TweakBaselineEntry(
+                    key,
+                    "Registry",
+                    snap.Exists,
+                    snap.Exists && snap.Value is not null ? JsonSerializer.Serialize(snap.Value.ToString()) : null,
+                    snap.ValueKind ?? "String",
+                    DateTime.UtcNow));
+
+            _registry.WriteValue("HKLM", WindhawkTaskbarStylerSettingsSubKey, name, value, "String");
+        }
+
+        _log.Info(nameof(SystemIconService), $"Applied Start button media directly to Windhawk Taskbar Styler ({uri}).");
+        return IsWindhawkTaskbarStylerInstalled();
+    }
+
+    public void RestoreStartButtonInWindhawk()
+    {
+        string[] names =
+        [
+            "controlStyles[0].target",
+            "controlStyles[0].styles[0]",
+            "controlStyles[1].target",
+            "controlStyles[1].styles[0]"
+        ];
+
+        foreach (var name in names)
+        {
+            var baseline = _backupStore.GetBaseline($"windhawk-start:{name}");
+            if (baseline is not null && baseline.ExistedBefore && baseline.OriginalValueJson is not null)
+            {
+                var original = JsonSerializer.Deserialize<string>(baseline.OriginalValueJson);
+                if (original is not null)
+                {
+                    _registry.WriteValue("HKLM", WindhawkTaskbarStylerSettingsSubKey, name, original, "String");
+                    continue;
+                }
+            }
+
+            _registry.DeleteValue("HKLM", WindhawkTaskbarStylerSettingsSubKey, name);
+        }
+
+        _log.Info(nameof(SystemIconService), "Restored Start button settings in Windhawk Taskbar Styler.");
+    }
+
     /// <summary>
     /// Writes a standard Vista+ PNG-in-ICO file (256x256, 32bpp).
     /// </summary>

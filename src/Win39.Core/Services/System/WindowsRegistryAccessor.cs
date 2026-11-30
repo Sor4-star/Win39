@@ -85,6 +85,16 @@ public sealed class WindowsRegistryAccessor : IRegistryAccessor
         using var _ = root.CreateSubKey(subKey, writable: false);
     }
 
+    public IReadOnlyList<string> GetSubKeyNames(string hive, string subKey)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(hive);
+        ArgumentException.ThrowIfNullOrWhiteSpace(subKey);
+
+        using var root = OpenRootKey(hive);
+        using var key = root.OpenSubKey(subKey, writable: false);
+        return key is null ? [] : key.GetSubKeyNames();
+    }
+
     private static RegistryKey OpenRootKey(string hive)
     {
         var normalized = hive.Trim().ToUpperInvariant();

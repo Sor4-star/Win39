@@ -201,5 +201,19 @@
     <sys:String x:Key="BtnOpenWallpapersFolder">Abrir Pasta</sys:String>
     <sys:String x:Key="BtnApplyWallpaper">Baixar &amp; Aplicar</sys:String>
     <sys:String x:Key="BtnDownloadOnly">Baixar</sys:String>
+    <sys:String x:Key="BtnApplyStartWindhawk">Aplicar direto no Windhawk</sys:String>
+    <sys:String x:Key="BtnPickAnimatedWallpaper">Aplicar MP4 / GIF (Lively)</sys:String>
+    <sys:String x:Key="BtnInstallLively">Instalar Lively Wallpaper</sys:String>
+    <sys:String x:Key="BtnApplyLockScreen">Tela de Bloqueio</sys:String>
+    <sys:String x:Key="BtnRestoreLockScreen">Restaurar Tela de Bloqueio</sys:String>
+
+    <sys:String x:Key="TabCursorsSounds">Cursores &amp; Sons</sys:String>
+    <sys:String x:Key="CursorsCardTitle">Cursores Customizados (.cur / .ani animados)</sys:String>
+    <sys:String x:Key="BtnRestoreAllCursors">Restaurar Todos</sys:String>
+    <sys:String x:Key="BtnPickCursor">Escolher .cur/.ani</sys:String>
+    <sys:String x:Key="SoundsCardTitle">Sons do Sistema (.wav)</sys:String>
+    <sys:String x:Key="BtnPlaySound">Testar</sys:String>
+    <sys:String x:Key="BtnPickSound">Escolher .wav</sys:String>
+    <sys:String x:Key="BtnMuteSound">Silenciar</sys:String>
 
 </ResourceDictionary>
