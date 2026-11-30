@@ -1,0 +1,70 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="Win39LocalizationCulture">pt-BR</sys:String>
+
+    <!-- App -->
+    <sys:String x:Key="AppTitle">Win39</sys:String>
+    <sys:String x:Key="AppSubtitle">Otimizador Windows 11</sys:String>
+
+    <!-- Navigation -->
+    <sys:String x:Key="NavDashboard">Painel</sys:String>
+    <sys:String x:Key="NavTweaks">Otimizações</sys:String>
+    <sys:String x:Key="NavDebloat">Debloat</sys:String>
+    <sys:String x:Key="NavCleanup">Limpeza</sys:String>
+    <sys:String x:Key="NavTools">Ferramentas</sys:String>
+    <sys:String x:Key="NavSettings">Configurações</sys:String>
+    <sys:String x:Key="NavAbout">Sobre</sys:String>
+
+    <!-- Common Actions -->
+    <sys:String x:Key="BtnApply">Aplicar</sys:String>
+    <sys:String x:Key="BtnRevert">Reverter</sys:String>
+    <sys:String x:Key="BtnBackup">Backup</sys:String>
+    <sys:String x:Key="BtnRestore">Restaurar</sys:String>
+    <sys:String x:Key="BtnRefresh">Atualizar</sys:String>
+    <sys:String x:Key="BtnCancel">Cancelar</sys:String>
+    <sys:String x:Key="BtnSave">Salvar</sys:String>
+    <sys:String x:Key="BtnClose">Fechar</sys:String>
+    <sys:String x:Key="BtnRun">Executar</sys:String>
+    <sys:String x:Key="BtnScan">Analisar</sys:String>
+    <sys:String x:Key="BtnClean">Limpar</sys:String>
+    <sys:String x:Key="BtnExport">Exportar</sys:String>
+    <sys:String x:Key="BtnImport">Importar</sys:String>
+
+    <!-- Dashboard -->
+    <sys:String x:Key="DashboardTitle">Painel do Sistema</sys:String>
+    <sys:String x:Key="CpuUsage">Uso de CPU</sys:String>
+    <sys:String x:Key="RamUsage">Uso de RAM</sys:String>
+    <sys:String x:Key="DiskUsage">Uso de Disco</sys:String>
+    <sys:String x:Key="GpuUsage">Uso de GPU</sys:String>
+    <sys:String x:Key="QuickActions">Ações Rápidas</sys:String>
+    <sys:String x:Key="CreateRestorePoint">Criar Ponto de Restauração</sys:String>
+    <sys:String x:Key="RestartExplorer">Reiniciar Explorer</sys:String>
+
+    <!-- Settings -->
+    <sys:String x:Key="SettingsTitle">Configurações</sys:String>
+    <sys:String x:Key="SettingsAppearance">Aparência</sys:String>
+    <sys:String x:Key="SettingsSkin">Tema / Skin</sys:String>
+    <sys:String x:Key="SettingsLanguage">Idioma</sys:String>
+    <sys:String x:Key="SettingsLanguagePtBr">Português (Brasil)</sys:String>
+    <sys:String x:Key="SettingsLanguageEnUs">English (US)</sys:String>
+    <sys:String x:Key="SettingsSafety">Segurança e Comportamento</sys:String>
+    <sys:String x:Key="SettingsAutoRestorePoint">Criar ponto de restauração automaticamente</sys:String>
+    <sys:String x:Key="SettingsAutoRestartExplorer">Reiniciar Explorer automaticamente após ajustes</sys:String>
+    <sys:String x:Key="SettingsShowLogConsole">Exibir console de logs</sys:String>
+    <sys:String x:Key="SettingsOpenSkinsFolder">Abrir pasta de skins</sys:String>
+    <sys:String x:Key="SettingsOpenLogsFolder">Abrir pasta de logs</sys:String>
+
+    <!-- Status & Safety -->
+    <sys:String x:Key="StatusReady">Pronto</sys:String>
+    <sys:String x:Key="StatusRunning">Executando...</sys:String>
+    <sys:String x:Key="StatusCompleted">Concluído</sys:String>
+    <sys:String x:Key="StatusFailed">Falhou</sys:String>
+    <sys:String x:Key="AdminWarning">Privilégios de administrador são necessários para esta ação.</sys:String>
+    <sys:String x:Key="SafeLabel">Seguro</sys:String>
+    <sys:String x:Key="ModerateLabel">Moderado</sys:String>
+    <sys:String x:Key="AdvancedLabel">Avançado</sys:String>
+    <sys:String x:Key="LogConsoleTitle">Console de Logs</sys:String>
+
+</ResourceDictionary>
