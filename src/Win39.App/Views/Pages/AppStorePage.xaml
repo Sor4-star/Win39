@@ -223,7 +223,7 @@
                             Margin="0,0,8,0" />
                     <Button Style="{StaticResource Win39PrimaryButtonStyle}"
                             Command="{Binding InstallSelectedCommand}"
-                            IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="{DynamicResource BtnInstallSelected}" />
                             <TextBlock Text="{Binding SelectedCount, StringFormat=' ({0})'}" />

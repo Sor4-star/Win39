@@ -24,6 +24,24 @@ public sealed class BoolToVisibilityConverter : IValueConverter
         value is Visibility v && v == Visibility.Visible;
 }
 
+public sealed class InverseBoolConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        !(value is bool b && b);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        !(value is bool b && b);
+}
+
+public sealed class StringEqualsConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        string.Equals(value as string, parameter as string, StringComparison.OrdinalIgnoreCase);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
 public sealed class NullOrEmptyToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)

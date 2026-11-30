@@ -84,6 +84,15 @@ public sealed partial class MainViewModel : ObservableObject
             _suppressUpdates = false;
         };
 
+        SettingsProfiles.ShowLogConsoleChanged += visible =>
+        {
+            _suppressUpdates = true;
+            IsLogConsoleVisible = visible;
+            _suppressUpdates = false;
+        };
+
+        SettingsProfiles.SkinsRefreshed += RefreshSkins;
+
         CurrentPageKey = "Dashboard";
         CurrentPageViewModel = Dashboard;
     }
@@ -152,6 +161,7 @@ public sealed partial class MainViewModel : ObservableObject
         _settings = _settingsService.Load();
         _settings.ShowLogConsole = value;
         _settingsService.Save(_settings);
+        SettingsProfiles.SyncShowLogConsole(value);
     }
 
     public void RefreshSkins()

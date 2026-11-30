@@ -64,6 +64,21 @@ public sealed partial class SettingsProfilesViewModel : ObservableObject
     public ObservableCollection<SkinDefinition> Skins { get; } = [];
     public ObservableCollection<string> ImportWarnings { get; } = [];
 
+    public event Action<bool>? ShowLogConsoleChanged;
+    public event Action? SkinsRefreshed;
+
+    public void SyncShowLogConsole(bool value)
+    {
+        if (ShowLogConsole == value)
+        {
+            return;
+        }
+
+        _suppressSave = true;
+        ShowLogConsole = value;
+        _suppressSave = false;
+    }
+
     [ObservableProperty]
     private bool _isPortableMode;
 
@@ -126,7 +141,14 @@ public sealed partial class SettingsProfilesViewModel : ObservableObject
 
     partial void OnAutoCreateRestorePointChanged(bool value) => SaveBehaviorSettings();
     partial void OnAutoRestartExplorerChanged(bool value) => SaveBehaviorSettings();
-    partial void OnShowLogConsoleChanged(bool value) => SaveBehaviorSettings();
+    partial void OnShowLogConsoleChanged(bool value)
+    {
+        SaveBehaviorSettings();
+        if (!_suppressSave)
+        {
+            ShowLogConsoleChanged?.Invoke(value);
+        }
+    }
 
     [RelayCommand]
     public void RefreshSkins()
@@ -136,6 +158,8 @@ public sealed partial class SettingsProfilesViewModel : ObservableObject
         {
             Skins.Add(skin);
         }
+
+        SkinsRefreshed?.Invoke();
     }
 
     [RelayCommand]
@@ -299,15 +323,27 @@ public sealed partial class SettingsProfilesViewModel : ObservableObject
         StatusMessage = $"Applying profile '{ImportedProfile.Name}'...";
         try
         {
+            var settingsUpdated = false;
+            var settings = _settingsService.Load();
+
             if (!string.IsNullOrWhiteSpace(ImportedProfile.SkinId))
             {
                 var skin = _skinLoader.GetByIdOrDefault(ImportedProfile.SkinId);
                 _skinManager.ApplySkin(skin);
+                settings.SkinId = skin.Id;
+                settingsUpdated = true;
             }
 
             if (!string.IsNullOrWhiteSpace(ImportedProfile.Language))
             {
                 _localization.ApplyLanguage(ImportedProfile.Language);
+                settings.Language = _localization.CurrentLanguage;
+                settingsUpdated = true;
+            }
+
+            if (settingsUpdated)
+            {
+                _settingsService.Save(settings);
             }
 
             var result = await _profileService.ApplyProfileAsync(

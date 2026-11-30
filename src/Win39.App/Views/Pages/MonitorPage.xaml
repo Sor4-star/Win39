@@ -32,7 +32,7 @@
                             Content="{DynamicResource BtnInstallPawnIo}"
                             Style="{StaticResource Win39PrimaryButtonStyle}"
                             Command="{Binding InstallPawnIoCommand}"
-                            IsEnabled="{Binding IsInstallingPawnIo, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}"
+                            IsEnabled="{Binding IsInstallingPawnIo, Converter={StaticResource InverseBool}}"
                             VerticalAlignment="Center"
                             Margin="16,0,0,0" />
                     <StackPanel>

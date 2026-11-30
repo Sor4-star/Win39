@@ -79,12 +79,13 @@
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,6">
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                        <Border Style="{StaticResource Win39PillBadgeStyle}" Margin="0,0,8,0">
+                                        <Border Style="{StaticResource Win39PillBadgeStyle}"
+                                                Margin="0,0,8,0"
+                                                Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}">
                                             <TextBlock Text="{DynamicResource InstalledBadge}"
                                                        FontSize="11"
                                                        FontWeight="SemiBold"
-                                                       Foreground="#22C55E"
-                                                       Visibility="{Binding IsInstalled, Converter={StaticResource BoolToVis}}" />
+                                                       Foreground="#22C55E" />
                                         </Border>
                                         <Button Content="{DynamicResource BtnOpenGitHub}"
                                                 Style="{StaticResource Win39GlassButtonStyle}"

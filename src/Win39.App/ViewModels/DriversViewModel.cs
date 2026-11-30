@@ -256,14 +256,18 @@ public sealed partial class DriversViewModel : ObservableObject
             return;
         }
 
-        var defaultDir = Path.Combine(_appPaths.BackupsDirectory, $"drivers-{DateTime.Now:yyyyMMdd-HHmmss}");
         var dialog = new OpenFolderDialog
         {
             Title = "Select destination folder for pnputil driver export",
             InitialDirectory = _appPaths.BackupsDirectory
         };
 
-        var targetFolder = dialog.ShowDialog() == true ? dialog.FolderName : defaultDir;
+        if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.FolderName))
+        {
+            return;
+        }
+
+        var targetFolder = dialog.FolderName;
 
         IsBusy = true;
         StatusMessage = $"Exporting third-party drivers to {targetFolder}...";

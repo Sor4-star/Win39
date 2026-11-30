@@ -4,6 +4,8 @@
 
     <!-- Converters -->
     <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+    <conv:InverseBoolConverter x:Key="InverseBool" />
+    <conv:StringEqualsConverter x:Key="StringEquals" />
     <conv:NullOrEmptyToVisibilityConverter x:Key="NullToVis" />
     <conv:HexToBrushConverter x:Key="HexToBrush" />
     <conv:BytesToSizeConverter x:Key="BytesToSize" />

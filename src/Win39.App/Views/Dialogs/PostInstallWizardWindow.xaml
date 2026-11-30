@@ -152,7 +152,7 @@
                         Style="{StaticResource Win39PrimaryButtonStyle}"
                         Command="{Binding ApplyWizardCommand}"
                         Visibility="{Binding IsStep4, Converter={StaticResource BoolToVis}}"
-                        IsEnabled="{Binding IsRunning, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}"
+                        IsEnabled="{Binding IsRunning, Converter={StaticResource InverseBool}}"
                         Margin="0,0,8,0" />
                 <Button Content="{DynamicResource BtnClose}"
                         Style="{StaticResource Win39GlassButtonStyle}"

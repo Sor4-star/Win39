@@ -206,7 +206,7 @@
 
                         <StackPanel>
                             <RadioButton GroupName="MainNav"
-                                         IsChecked="True"
+                                         IsChecked="{Binding CurrentPageKey, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Dashboard}"
                                          Style="{StaticResource Win39NavRadioButtonStyle}"
                                          Command="{Binding NavigateCommand}"
                                          CommandParameter="Dashboard">
@@ -217,6 +217,7 @@
                             </RadioButton>
 
                             <RadioButton GroupName="MainNav"
+                                         IsChecked="{Binding CurrentPageKey, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=AppStore}"
                                          Style="{StaticResource Win39NavRadioButtonStyle}"
                                          Command="{Binding NavigateCommand}"
                                          CommandParameter="AppStore">
@@ -227,6 +228,7 @@
                             </RadioButton>
 
                             <RadioButton GroupName="MainNav"
+                                         IsChecked="{Binding CurrentPageKey, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Tweaks}"
                                          Style="{StaticResource Win39NavRadioButtonStyle}"
                                          Command="{Binding NavigateCommand}"
                                          CommandParameter="Tweaks">
@@ -237,6 +239,7 @@
                             </RadioButton>
 
                             <RadioButton GroupName="MainNav"
+                                         IsChecked="{Binding CurrentPageKey, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Personalization}"
                                          Style="{StaticResource Win39NavRadioButtonStyle}"
                                          Command="{Binding NavigateCommand}"
                                          CommandParameter="Personalization">
@@ -247,6 +250,7 @@
                             </RadioButton>
 
                             <RadioButton GroupName="MainNav"
+                                         IsChecked="{Binding CurrentPageKey, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Monitor}"
                                          Style="{StaticResource Win39NavRadioButtonStyle}"
                                          Command="{Binding NavigateCommand}"
                                          CommandParameter="Monitor">
@@ -257,6 +261,7 @@
                             </RadioButton>
 
                             <RadioButton GroupName="MainNav"
+                                         IsChecked="{Binding CurrentPageKey, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Drivers}"
                                          Style="{StaticResource Win39NavRadioButtonStyle}"
                                          Command="{Binding NavigateCommand}"
                                          CommandParameter="Drivers">
@@ -267,6 +272,7 @@
                             </RadioButton>
 
                             <RadioButton GroupName="MainNav"
+                                         IsChecked="{Binding CurrentPageKey, Mode=OneWay, Converter={StaticResource StringEquals}, ConverterParameter=Settings}"
                                          Style="{StaticResource Win39NavRadioButtonStyle}"
                                          Command="{Binding NavigateCommand}"
                                          CommandParameter="Settings">
