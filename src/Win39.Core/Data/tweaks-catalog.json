@@ -1,0 +1,606 @@
+[
+  {
+    "id": "bloat-bing-news",
+    "namePt": "Remover Microsoft Bing News",
+    "nameEn": "Remove Microsoft Bing News",
+    "category": "Bloatware",
+    "descriptionPt": "Remove o aplicativo pré-instalado Microsoft News/Bing News do usuário atual.",
+    "descriptionEn": "Removes the preinstalled Microsoft News/Bing News app for the current user.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "AppxRemove",
+        "packagePattern": "Microsoft.BingNews"
+      }
+    ]
+  },
+  {
+    "id": "bloat-bing-weather",
+    "namePt": "Remover Microsoft Bing Weather",
+    "nameEn": "Remove Microsoft Bing Weather",
+    "category": "Bloatware",
+    "descriptionPt": "Remove o aplicativo pré-instalado Clima (Bing Weather) do usuário atual.",
+    "descriptionEn": "Removes the preinstalled MSN/Bing Weather app for the current user.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "AppxRemove",
+        "packagePattern": "Microsoft.BingWeather"
+      }
+    ]
+  },
+  {
+    "id": "bloat-clipchamp",
+    "namePt": "Remover Clipchamp",
+    "nameEn": "Remove Clipchamp",
+    "category": "Bloatware",
+    "descriptionPt": "Remove o editor de vídeo pré-instalado Clipchamp do usuário atual.",
+    "descriptionEn": "Removes the preinstalled Clipchamp video editor for the current user.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "AppxRemove",
+        "packagePattern": "Clipchamp.Clipchamp"
+      }
+    ]
+  },
+  {
+    "id": "bloat-solitaire",
+    "namePt": "Remover Microsoft Solitaire Collection",
+    "nameEn": "Remove Microsoft Solitaire Collection",
+    "category": "Bloatware",
+    "descriptionPt": "Remove o jogo pré-instalado Microsoft Solitaire Collection.",
+    "descriptionEn": "Removes the preinstalled Microsoft Solitaire Collection game.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "AppxRemove",
+        "packagePattern": "Microsoft.MicrosoftSolitaireCollection"
+      }
+    ]
+  },
+  {
+    "id": "bloat-cortana",
+    "namePt": "Remover Cortana",
+    "nameEn": "Remove Cortana",
+    "category": "Bloatware",
+    "descriptionPt": "Remove o pacote legado da Cortana do usuário atual.",
+    "descriptionEn": "Removes the legacy Cortana package for the current user.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "AppxRemove",
+        "packagePattern": "Microsoft.549981C3F5F10"
+      }
+    ]
+  },
+  {
+    "id": "bloat-feedback-hub",
+    "namePt": "Remover Hub de Feedback",
+    "nameEn": "Remove Feedback Hub",
+    "category": "Bloatware",
+    "descriptionPt": "Remove o aplicativo Hub de Feedback da Microsoft.",
+    "descriptionEn": "Removes the Microsoft Feedback Hub application.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Gamer"],
+    "actions": [
+      {
+        "kind": "AppxRemove",
+        "packagePattern": "Microsoft.WindowsFeedbackHub"
+      }
+    ]
+  },
+  {
+    "id": "privacy-telemetry",
+    "namePt": "Reduzir Telemetria ao Mínimo",
+    "nameEn": "Minimize Diagnostic Telemetry",
+    "category": "Privacy",
+    "descriptionPt": "Define a política AllowTelemetry para o nível mínimo permitido no Windows 11.",
+    "descriptionEn": "Sets the AllowTelemetry policy to the minimum supported level on Windows 11.",
+    "riskLevel": "Safe",
+    "requiresAdmin": true,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKLM",
+        "subKey": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+        "valueName": "AllowTelemetry",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "privacy-advertising-id",
+    "namePt": "Desativar ID de Publicidade",
+    "nameEn": "Disable Advertising ID",
+    "category": "Privacy",
+    "descriptionPt": "Impede que aplicativos usem o ID de publicidade para anúncios personalizados.",
+    "descriptionEn": "Prevents apps from using the Windows advertising ID for personalized ads.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+        "valueName": "Enabled",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "privacy-activity-history",
+    "namePt": "Desativar Histórico de Atividades",
+    "nameEn": "Disable Activity History Publishing",
+    "category": "Privacy",
+    "descriptionPt": "Desativa a publicação do histórico de atividades do usuário na nuvem.",
+    "descriptionEn": "Disables publishing user activity history to the cloud.",
+    "riskLevel": "Safe",
+    "requiresAdmin": true,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKLM",
+        "subKey": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+        "valueName": "PublishUserActivities",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "privacy-app-launch-tracking",
+    "namePt": "Desativar Rastreamento de Apps no Iniciar",
+    "nameEn": "Disable Start Menu App Launch Tracking",
+    "category": "Privacy",
+    "descriptionPt": "Desativa o rastreamento de abertura de aplicativos pelo menu Iniciar.",
+    "descriptionEn": "Disables tracking of application launches by the Start menu.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "valueName": "Start_TrackProgs",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "privacy-tailored-experiences",
+    "namePt": "Desativar Experiências Personalizadas",
+    "nameEn": "Disable Tailored Experiences",
+    "category": "Privacy",
+    "descriptionPt": "Desativa dicas e recomendações baseadas em dados de diagnóstico.",
+    "descriptionEn": "Disables tailored tips and recommendations based on diagnostic data.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+        "valueName": "TailoredExperiencesWithDiagnosticDataEnabled",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "privacy-feedback-frequency",
+    "namePt": "Desativar Solicitações de Feedback",
+    "nameEn": "Disable Windows Feedback Prompts",
+    "category": "Privacy",
+    "descriptionPt": "Impede que o Windows exiba pop-ups periódicos solicitando feedback.",
+    "descriptionEn": "Prevents Windows from showing periodic feedback pop-up prompts.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Siuf\\Rules",
+        "valueName": "NumberOfSIUFInPeriod",
+        "valueKind": "DWord",
+        "applyValue": "0"
+      }
+    ]
+  },
+  {
+    "id": "ai-copilot-taskbar",
+    "namePt": "Ocultar Botão do Copilot na Barra de Tarefas",
+    "nameEn": "Hide Copilot Taskbar Button",
+    "category": "AiAndAds",
+    "descriptionPt": "Oculta o botão do Windows Copilot na barra de tarefas.",
+    "descriptionEn": "Hides the Windows Copilot button from the taskbar.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "valueName": "ShowCopilotButton",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "ai-copilot-policy",
+    "namePt": "Desativar Windows Copilot (Política)",
+    "nameEn": "Disable Windows Copilot Policy",
+    "category": "AiAndAds",
+    "descriptionPt": "Define a política TurnOffWindowsCopilot para o usuário atual.",
+    "descriptionEn": "Sets the TurnOffWindowsCopilot user policy to disable Copilot.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+        "valueName": "TurnOffWindowsCopilot",
+        "valueKind": "DWord",
+        "applyValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "ads-start-suggestions",
+    "namePt": "Desativar Sugestões no Menu Iniciar",
+    "nameEn": "Disable Start Menu Suggestions",
+    "category": "AiAndAds",
+    "descriptionPt": "Desativa sugestões de aplicativos patrocinados no menu Iniciar.",
+    "descriptionEn": "Disables promoted app suggestions in the Start menu.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "valueName": "SystemPaneSuggestionsEnabled",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "ads-lockscreen-tips",
+    "namePt": "Desativar Dicas na Tela de Bloqueio",
+    "nameEn": "Disable Lock Screen Tips & Ads",
+    "category": "AiAndAds",
+    "descriptionPt": "Remove sobreposições de dicas e curiosidades da tela de bloqueio.",
+    "descriptionEn": "Removes tip and fun-fact overlays from the Windows lock screen.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "valueName": "RotatingLockScreenOverlayEnabled",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "ads-settings-suggestions",
+    "namePt": "Desativar Conteúdo Sugerido em Configurações",
+    "nameEn": "Disable Settings App Suggested Content",
+    "category": "AiAndAds",
+    "descriptionPt": "Oculta sugestões promocionais exibidas no aplicativo Configurações.",
+    "descriptionEn": "Hides promotional suggested content inside the Windows Settings app.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "valueName": "SubscribedContent-338393Enabled",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "ads-bing-search",
+    "namePt": "Desativar Busca Web Bing no Menu Iniciar",
+    "nameEn": "Disable Bing Web Search in Start Menu",
+    "category": "AiAndAds",
+    "descriptionPt": "Desativa sugestões da web na caixa de pesquisa do menu Iniciar.",
+    "descriptionEn": "Disables Bing web search suggestions in the Start menu search box.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "valueName": "DisableSearchBoxSuggestions",
+        "valueKind": "DWord",
+        "applyValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "svc-diagtrack-manual",
+    "namePt": "Definir Serviço DiagTrack para Manual",
+    "nameEn": "Set DiagTrack Service to Manual",
+    "category": "ServicesAndPower",
+    "descriptionPt": "Altera o serviço de telemetria DiagTrack para inicialização manual.",
+    "descriptionEn": "Changes the Connected User Experiences and Telemetry service to Manual startup.",
+    "riskLevel": "Moderate",
+    "requiresAdmin": true,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "ServiceStartMode",
+        "serviceName": "DiagTrack",
+        "applyStartMode": "Manual",
+        "revertStartMode": "Automatic"
+      }
+    ]
+  },
+  {
+    "id": "svc-sysmain-manual",
+    "namePt": "Definir Serviço SysMain para Manual",
+    "nameEn": "Set SysMain Service to Manual",
+    "category": "ServicesAndPower",
+    "descriptionPt": "Altera o serviço SysMain (Superfetch) para inicialização manual em sistemas com SSD.",
+    "descriptionEn": "Changes SysMain (Superfetch) to Manual startup to reduce background disk activity on SSDs.",
+    "riskLevel": "Moderate",
+    "requiresAdmin": true,
+    "isReversible": true,
+    "profiles": ["Gamer"],
+    "actions": [
+      {
+        "kind": "ServiceStartMode",
+        "serviceName": "SysMain",
+        "applyStartMode": "Manual",
+        "revertStartMode": "Automatic"
+      }
+    ]
+  },
+  {
+    "id": "svc-mapsbroker-manual",
+    "namePt": "Definir Gerenciador de Mapas para Manual",
+    "nameEn": "Set Downloaded Maps Manager to Manual",
+    "category": "ServicesAndPower",
+    "descriptionPt": "Altera o serviço MapsBroker para inicialização manual.",
+    "descriptionEn": "Changes the Downloaded Maps Manager (MapsBroker) service to Manual startup.",
+    "riskLevel": "Safe",
+    "requiresAdmin": true,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "ServiceStartMode",
+        "serviceName": "MapsBroker",
+        "applyStartMode": "Manual",
+        "revertStartMode": "Automatic"
+      }
+    ]
+  },
+  {
+    "id": "power-high-performance",
+    "namePt": "Ativar Plano de Energia Alto Desempenho",
+    "nameEn": "Activate High Performance Power Plan",
+    "category": "ServicesAndPower",
+    "descriptionPt": "Ativa o plano de energia Alto Desempenho salvando o plano anterior para reversão.",
+    "descriptionEn": "Activates the Windows High Performance power scheme while saving the previous scheme.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Gamer"],
+    "actions": [
+      {
+        "kind": "PowerPlan",
+        "powerPlanGuid": "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+      }
+    ]
+  },
+  {
+    "id": "perf-game-mode",
+    "namePt": "Ativar Modo de Jogo do Windows",
+    "nameEn": "Enable Windows Game Mode",
+    "category": "ServicesAndPower",
+    "descriptionPt": "Garante que o Modo de Jogo do Windows 11 esteja habilitado para priorizar jogos.",
+    "descriptionEn": "Ensures Windows 11 Game Mode is enabled to prioritize gaming performance.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\GameBar",
+        "valueName": "AutoGameModeEnabled",
+        "valueKind": "DWord",
+        "applyValue": "1",
+        "revertValue": "0"
+      }
+    ]
+  },
+  {
+    "id": "perf-visual-transparency",
+    "namePt": "Desativar Efeitos de Transparência",
+    "nameEn": "Disable Window Transparency Effects",
+    "category": "ServicesAndPower",
+    "descriptionPt": "Desativa efeitos de transparência Acrylic/Mica para reduzir uso de GPU em segundo plano.",
+    "descriptionEn": "Disables Acrylic/Mica transparency effects to reduce background GPU overhead.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "valueName": "EnableTransparency",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  },
+  {
+    "id": "net-delivery-optimization-lan",
+    "namePt": "Limitar Otimização de Entrega (Sem P2P na Internet)",
+    "nameEn": "Disable Internet P2P Delivery Optimization",
+    "category": "NetworkAndCleanup",
+    "descriptionPt": "Impede o upload de atualizações para outros PCs na internet mantendo o funcionamento normal do Windows Update.",
+    "descriptionEn": "Disables uploading updates to external peers over the internet while keeping Windows Update intact.",
+    "riskLevel": "Safe",
+    "requiresAdmin": true,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKLM",
+        "subKey": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+        "valueName": "DODownloadMode",
+        "valueKind": "DWord",
+        "applyValue": "0"
+      }
+    ]
+  },
+  {
+    "id": "net-flush-dns",
+    "namePt": "Limpar Cache DNS",
+    "nameEn": "Flush DNS Resolver Cache",
+    "category": "NetworkAndCleanup",
+    "descriptionPt": "Limpa o cache DNS local para resolver problemas de roteamento e nomes desatualizados.",
+    "descriptionEn": "Flushes the local DNS resolver cache to clear stale name entries.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "TempCleanup",
+        "cleanupTarget": "DnsCache"
+      }
+    ]
+  },
+  {
+    "id": "cleanup-user-temp",
+    "namePt": "Limpar Arquivos Temporários do Usuário",
+    "nameEn": "Clean User Temporary Files",
+    "category": "NetworkAndCleanup",
+    "descriptionPt": "Remove arquivos temporários desbloqueados da pasta %TEMP% do usuário atual.",
+    "descriptionEn": "Removes unlocked temporary files from the current user's %TEMP% directory.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "TempCleanup",
+        "cleanupTarget": "UserTemp"
+      }
+    ]
+  },
+  {
+    "id": "cleanup-windows-temp",
+    "namePt": "Limpar Arquivos Temporários do Windows",
+    "nameEn": "Clean Windows Temporary Files",
+    "category": "NetworkAndCleanup",
+    "descriptionPt": "Remove arquivos temporários desbloqueados de C:\\Windows\\Temp.",
+    "descriptionEn": "Removes unlocked temporary files from C:\\Windows\\Temp.",
+    "riskLevel": "Safe",
+    "requiresAdmin": true,
+    "isReversible": true,
+    "profiles": ["Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "TempCleanup",
+        "cleanupTarget": "WindowsTemp"
+      }
+    ]
+  },
+  {
+    "id": "ui-show-file-extensions",
+    "namePt": "Exibir Extensões de Arquivos no Explorer",
+    "nameEn": "Show File Extensions in Explorer",
+    "category": "NetworkAndCleanup",
+    "descriptionPt": "Mostra extensões de arquivos conhecidos no Explorador de Arquivos para maior segurança.",
+    "descriptionEn": "Displays known file extensions in File Explorer for better visibility and safety.",
+    "riskLevel": "Safe",
+    "requiresAdmin": false,
+    "isReversible": true,
+    "profiles": ["Safe", "Balanced", "Gamer"],
+    "actions": [
+      {
+        "kind": "Registry",
+        "hive": "HKCU",
+        "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "valueName": "HideFileExt",
+        "valueKind": "DWord",
+        "applyValue": "0",
+        "revertValue": "1"
+      }
+    ]
+  }
+]

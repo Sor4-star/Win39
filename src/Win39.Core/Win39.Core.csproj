@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\apps-catalog.json" />
+    <EmbeddedResource Include="Data\tweaks-catalog.json" />
   </ItemGroup>
 
 </Project>
