@@ -216,4 +216,24 @@
     <sys:String x:Key="BtnPickSound">Pick .wav</sys:String>
     <sys:String x:Key="BtnMuteSound">Mute</sys:String>
 
+    <!-- Media Hub & Window Mods -->
+    <sys:String x:Key="TabMediaHub">Media Hub</sys:String>
+    <sys:String x:Key="ExternalSearchLabel">Also search on:</sys:String>
+    <sys:String x:Key="BtnUseAsStartLogo">Set Start Logo</sys:String>
+    <sys:String x:Key="BtnOpenSite">Open</sys:String>
+
+    <sys:String x:Key="TabWindowMods">Windows &amp; DWM</sys:String>
+    <sys:String x:Key="WindowGlassCornersTitle">Global Transparency &amp; Window Corners (MicaForEveryone)</sys:String>
+    <sys:String x:Key="BackdropTypeLabel">Backdrop Effect (Transparency)</sys:String>
+    <sys:String x:Key="CornerPreferenceLabel">Window Corner Rounding</sys:String>
+    <sys:String x:Key="TitleBarColorLabel">Title Bar Theme</sys:String>
+    <sys:String x:Key="BtnApplyMicaConfig">Apply Backdrop &amp; Corners</sys:String>
+    <sys:String x:Key="BtnInstallMica">Install MicaForEveryone</sys:String>
+    <sys:String x:Key="DwmAccentCardTitle">Windows 11 Accent Color (Borders &amp; Title Bars)</sys:String>
+    <sys:String x:Key="ShowColorOnTitleBarsLabel">Show accent color on title bars and window borders</sys:String>
+    <sys:String x:Key="NativeWindowBehaviorTitle">Native Window Behavior</sys:String>
+    <sys:String x:Key="NativeTransparencyLabel">Enable native Windows 11 transparency effects</sys:String>
+    <sys:String x:Key="SnapLayoutsLabel">Enable Snap Layouts when hovering Maximize</sys:String>
+    <sys:String x:Key="DisableAeroShakeLabel">Disable Aero Shake (title bar window shake)</sys:String>
+
 </ResourceDictionary>

@@ -216,4 +216,24 @@
     <sys:String x:Key="BtnPickSound">Escolher .wav</sys:String>
     <sys:String x:Key="BtnMuteSound">Silenciar</sys:String>
 
+    <!-- Media Hub & Window Mods -->
+    <sys:String x:Key="TabMediaHub">Buscar Mídia</sys:String>
+    <sys:String x:Key="ExternalSearchLabel">Buscar também em:</sys:String>
+    <sys:String x:Key="BtnUseAsStartLogo">Usar no Iniciar</sys:String>
+    <sys:String x:Key="BtnOpenSite">Abrir</sys:String>
+
+    <sys:String x:Key="TabWindowMods">Janelas &amp; DWM</sys:String>
+    <sys:String x:Key="WindowGlassCornersTitle">Transparência Global &amp; Cantos das Janelas (MicaForEveryone)</sys:String>
+    <sys:String x:Key="BackdropTypeLabel">Efeito de Fundo (Transparência)</sys:String>
+    <sys:String x:Key="CornerPreferenceLabel">Arredondamento dos Cantos</sys:String>
+    <sys:String x:Key="TitleBarColorLabel">Tema da Barra de Título</sys:String>
+    <sys:String x:Key="BtnApplyMicaConfig">Aplicar Efeitos &amp; Cantos</sys:String>
+    <sys:String x:Key="BtnInstallMica">Instalar MicaForEveryone</sys:String>
+    <sys:String x:Key="DwmAccentCardTitle">Cor de Destaque do Windows 11 (Bordas &amp; Barras de Título)</sys:String>
+    <sys:String x:Key="ShowColorOnTitleBarsLabel">Mostrar cor de destaque nas barras de título e bordas das janelas</sys:String>
+    <sys:String x:Key="NativeWindowBehaviorTitle">Comportamento Nativo de Janelas</sys:String>
+    <sys:String x:Key="NativeTransparencyLabel">Ativar efeitos de transparência nativos do Windows 11</sys:String>
+    <sys:String x:Key="SnapLayoutsLabel">Ativar Snap Layouts ao passar o mouse no botão Maximizar</sys:String>
+    <sys:String x:Key="DisableAeroShakeLabel">Desativar Aero Shake (minimizar outras janelas ao chacoalhar)</sys:String>
+
 </ResourceDictionary>

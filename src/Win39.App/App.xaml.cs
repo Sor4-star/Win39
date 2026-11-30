@@ -115,6 +115,14 @@ public partial class App : Application
         services.AddSingleton<SystemIconService>();
         services.AddSingleton<SystemBrandingService>();
         services.AddSingleton<CursorAndSoundService>();
+        services.AddSingleton<MediaSearchService>(sp => new MediaSearchService(
+            sp.GetRequiredService<AppPaths>(),
+            sp.GetRequiredService<ILogService>()));
+        services.AddSingleton<WindowModService>(sp => new WindowModService(
+            sp.GetRequiredService<IRegistryAccessor>(),
+            sp.GetRequiredService<TweakBackupStore>(),
+            sp.GetRequiredService<ILogService>(),
+            sp.GetRequiredService<WingetService>()));
         services.AddSingleton<WallpaperService>(sp => new WallpaperService(
             sp.GetRequiredService<ILogService>(),
             registry: sp.GetRequiredService<IRegistryAccessor>(),
@@ -146,6 +154,7 @@ public partial class App : Application
         services.AddSingleton<PersonalizationViewModel>();
         services.AddSingleton<YasbViewModel>();
         services.AddSingleton<AestheticsViewModel>();
+        services.AddSingleton<MediaAndWindowViewModel>();
         services.AddSingleton<MonitorViewModel>();
         services.AddSingleton<DriversViewModel>();
         services.AddSingleton<SettingsProfilesViewModel>();
