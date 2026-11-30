@@ -1,0 +1,248 @@
+<UserControl x:Class="Win39.App.Views.Pages.AppStorePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:controls="clr-namespace:Win39.App.Controls"
+             Loaded="OnLoaded">
+    <Grid Margin="24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="{DynamicResource AppStoreTitle}" Style="{StaticResource Win39PageTitleStyle}" />
+                <TextBlock Text="{Binding WingetVersionText}" Style="{StaticResource Win39SubtitleStyle}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="{DynamicResource PresetEssential}"
+                        Style="{StaticResource Win39GlassButtonStyle}"
+                        Command="{Binding SelectPresetCommand}"
+                        CommandParameter="Essential"
+                        Margin="0,0,6,0" />
+                <Button Content="{DynamicResource PresetGamer}"
+                        Style="{StaticResource Win39GlassButtonStyle}"
+                        Command="{Binding SelectPresetCommand}"
+                        CommandParameter="Gamer"
+                        Margin="0,0,6,0" />
+                <Button Content="{DynamicResource PresetDev}"
+                        Style="{StaticResource Win39GlassButtonStyle}"
+                        Command="{Binding SelectPresetCommand}"
+                        CommandParameter="Dev"
+                        Margin="0,0,6,0" />
+                <Button Content="{DynamicResource BtnClear}"
+                        Style="{StaticResource Win39GlassButtonStyle}"
+                        Command="{Binding ClearSelectionCommand}" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Winget Missing Banner -->
+        <Border Grid.Row="1"
+                Margin="0,0,0,12"
+                Padding="14,10"
+                CornerRadius="10"
+                Background="#44F59E0B"
+                BorderBrush="#AAF59E0B"
+                BorderThickness="1"
+                Visibility="{Binding IsWingetAvailable, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Content="{DynamicResource BtnRepairWinget}"
+                        Style="{StaticResource Win39PrimaryButtonStyle}"
+                        Command="{Binding RepairWingetCommand}"
+                        Margin="12,0,0,0" />
+                <TextBlock Text="{DynamicResource WingetMissingBanner}"
+                           Foreground="{DynamicResource Win39TextPrimaryBrush}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
+            </DockPanel>
+        </Border>
+
+        <!-- Main Tabs: Catalog & Upgrades -->
+        <TabControl Grid.Row="2" Background="Transparent" BorderThickness="0">
+            <TabItem Header="{DynamicResource TabCatalog}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Category Filter + Live Winget Search -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                        <ComboBox DockPanel.Dock="Left"
+                                  Width="170"
+                                  ItemsSource="{Binding Categories}"
+                                  SelectedItem="{Binding SelectedCategory}"
+                                  Margin="0,0,10,0" />
+                        <Button DockPanel.Dock="Right"
+                                Content="{DynamicResource BtnSearch}"
+                                Style="{StaticResource Win39GlassButtonStyle}"
+                                Command="{Binding SearchWingetCommand}"
+                                Margin="8,0,0,0" />
+                        <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource Win39GlassTextBoxStyle}"
+                                 ToolTip="{DynamicResource SearchPlaceholder}" />
+                    </DockPanel>
+
+                    <!-- Live Search Results (when available) -->
+                    <controls:GlassCard Grid.Row="1"
+                                        Title="Winget Search Results"
+                                        Margin="0,0,0,12"
+                                        Visibility="{Binding HasSearchResults, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding SearchResults}" MaxHeight="180">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,3">
+                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="{DynamicResource Win39TextSecondaryBrush}" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Win39TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Id}" FontSize="11.5" Foreground="{DynamicResource Win39TextSecondaryBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </controls:GlassCard>
+
+                    <!-- Curated Apps List -->
+                    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding FilteredApps}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="4"
+                                            Padding="12"
+                                            CornerRadius="12"
+                                            Background="{DynamicResource Win39CardBrush}"
+                                            BorderBrush="{DynamicResource Win39BorderBrush}"
+                                            BorderThickness="1">
+                                        <DockPanel>
+                                            <CheckBox DockPanel.Dock="Left"
+                                                      IsChecked="{Binding IsSelected}"
+                                                      VerticalAlignment="Top"
+                                                      Margin="0,2,10,0" />
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Right" Style="{StaticResource Win39PillBadgeStyle}">
+                                                        <TextBlock Text="{Binding Category}" FontSize="10.5" Foreground="{DynamicResource Win39AccentPrimaryBrush}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontWeight="SemiBold"
+                                                               FontSize="14"
+                                                               Foreground="{DynamicResource Win39TextPrimaryBrush}" />
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Description}"
+                                                           Style="{StaticResource Win39SubtitleStyle}"
+                                                           Margin="0,4,0,4" />
+                                                <TextBlock Text="{Binding Id}"
+                                                           FontSize="11"
+                                                           FontFamily="Consolas"
+                                                           Foreground="{DynamicResource Win39TextSecondaryBrush}"
+                                                           Opacity="0.8" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="{DynamicResource TabUpgrades}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="{DynamicResource BtnCheckUpgrades}"
+                                Style="{StaticResource Win39GlassButtonStyle}"
+                                Command="{Binding CheckUpgradesCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource BtnUpgradeSelected}"
+                                Style="{StaticResource Win39PrimaryButtonStyle}"
+                                Command="{Binding UpgradeSelectedCommand}" />
+                    </StackPanel>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding UpgradeRows}"
+                             Background="Transparent"
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="10,8"
+                                        Margin="0,3"
+                                        CornerRadius="10"
+                                        Background="{DynamicResource Win39CardBrush}"
+                                        BorderBrush="{DynamicResource Win39BorderBrush}"
+                                        BorderThickness="1">
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <TextBlock DockPanel.Dock="Right"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Win39AccentPrimaryBrush}"
+                                                   FontWeight="SemiBold">
+                                            <Run Text="{Binding Version, Mode=OneWay}" />
+                                            <Run Text=" → " />
+                                            <Run Text="{Binding AvailableVersion, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Win39TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Id}" FontSize="11" Foreground="{DynamicResource Win39TextSecondaryBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Bottom Action Bar -->
+        <controls:GlassCard Grid.Row="3" Margin="0,12,0,0" CardPadding="12,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="{DynamicResource BtnCancel}"
+                            Style="{StaticResource Win39DangerButtonStyle}"
+                            Command="{Binding CancelOperationCommand}"
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
+                            Margin="0,0,8,0" />
+                    <Button Style="{StaticResource Win39PrimaryButtonStyle}"
+                            Command="{Binding InstallSelectedCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToVis}, ConverterParameter=Invert}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{DynamicResource BtnInstallSelected}" />
+                            <TextBlock Text="{Binding SelectedCount, StringFormat=' ({0})'}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="{Binding ProgressStatus}"
+                               Foreground="{DynamicResource Win39TextPrimaryBrush}"
+                               FontSize="12.5"
+                               TextTrimming="CharacterEllipsis" />
+                    <ProgressBar Value="{Binding ProgressPercent}"
+                                 Maximum="100"
+                                 Style="{StaticResource Win39ProgressBarStyle}"
+                                 Margin="0,6,0,0"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+                </StackPanel>
+            </DockPanel>
+        </controls:GlassCard>
+    </Grid>
+</UserControl>

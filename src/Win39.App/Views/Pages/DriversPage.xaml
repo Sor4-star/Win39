@@ -1,0 +1,184 @@
+<UserControl x:Class="Win39.App.Views.Pages.DriversPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Win39.App.Controls"
+             Loaded="OnLoaded">
+    <Grid Margin="24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="{DynamicResource DriversTitle}" Style="{StaticResource Win39PageTitleStyle}" />
+                <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource Win39SubtitleStyle}" />
+            </StackPanel>
+
+            <Button DockPanel.Dock="Right"
+                    Content="{DynamicResource BtnScanDevices}"
+                    Style="{StaticResource Win39GlassButtonStyle}"
+                    Command="{Binding ScanDevicesCommand}"
+                    VerticalAlignment="Center" />
+        </DockPanel>
+
+        <!-- Tabs -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <!-- Tab 1: WMI Devices (errored pinned at top) -->
+            <TabItem Header="{DynamicResource TabDevices}">
+                <ListBox Margin="0,12,0,0"
+                         ItemsSource="{Binding Devices}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="12,9"
+                                    Margin="0,3"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource Win39CardBrush}"
+                                    BorderBrush="{DynamicResource Win39BorderBrush}"
+                                    BorderThickness="1">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border CornerRadius="8"
+                                                Padding="8,3"
+                                                Background="#44F43F5E"
+                                                BorderBrush="#AAF43F5E"
+                                                BorderThickness="1"
+                                                Margin="0,0,8,0"
+                                                Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding ConfigManagerErrorCode, StringFormat='Error #{0}'}"
+                                                       FontSize="11"
+                                                       FontWeight="Bold"
+                                                       Foreground="#FDA4AF" />
+                                        </Border>
+                                        <TextBlock Text="{Binding DriverVersion}"
+                                                   FontSize="11.5"
+                                                   FontFamily="Consolas"
+                                                   Foreground="{DynamicResource Win39TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Win39TextPrimaryBrush}" />
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource Win39TextSecondaryBrush}">
+                                            <Run Text="{Binding DeviceClass, Mode=OneWay}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding Manufacturer, Mode=OneWay}" />
+                                            <Run Text=" · " />
+                                            <Run Text="{Binding DriverDate, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </TabItem>
+
+            <!-- Tab 2: Windows Update Driver Search & Install -->
+            <TabItem Header="{DynamicResource TabDriverUpdates}">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="{DynamicResource BtnSearchUpdates}"
+                                Style="{StaticResource Win39GlassButtonStyle}"
+                                Command="{Binding SearchDriverUpdatesCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource BtnInstallUpdates}"
+                                Style="{StaticResource Win39PrimaryButtonStyle}"
+                                Command="{Binding InstallSelectedUpdatesCommand}" />
+                    </StackPanel>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding DriverUpdates}"
+                             Background="Transparent"
+                             BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,10"
+                                        Margin="0,3"
+                                        CornerRadius="10"
+                                        Background="{DynamicResource Win39CardBrush}"
+                                        BorderBrush="{DynamicResource Win39BorderBrush}"
+                                        BorderThickness="1">
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <TextBlock DockPanel.Dock="Right"
+                                                   Text="{Binding MaxDownloadSizeBytes, Converter={StaticResource BytesToSize}}"
+                                                   Foreground="{DynamicResource Win39AccentPrimaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{DynamicResource Win39TextPrimaryBrush}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Manufacturer}" Style="{StaticResource Win39SubtitleStyle}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+
+            <!-- Tab 3: GPU Advisor & pnputil Backup/Restore -->
+            <TabItem Header="{DynamicResource TabGpuAdvisor}">
+                <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding GpuRecommendations}" Margin="0,0,0,16">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <controls:GlassCard Margin="0,0,0,10">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="{DynamicResource BtnOpenOfficialSite}"
+                                                        Style="{StaticResource Win39GlassButtonStyle}"
+                                                        Command="{Binding DataContext.OpenOfficialUrlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding OfficialUrl}"
+                                                        Margin="0,0,8,0" />
+                                                <Button Content="{DynamicResource BtnInstall}"
+                                                        Style="{StaticResource Win39PrimaryButtonStyle}"
+                                                        Visibility="{Binding HasWingetTool, Converter={StaticResource BoolToVis}}"
+                                                        Command="{Binding DataContext.InstallGpuToolCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="15"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource Win39AccentPrimaryBrush}" />
+                                                <TextBlock Text="{Binding DetectedAdapter}"
+                                                           Style="{StaticResource Win39SubtitleStyle}"
+                                                           Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </controls:GlassCard>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <controls:GlassCard Title="{DynamicResource DriverBackupSection}">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="{DynamicResource BtnExportDrivers}"
+                                        Style="{StaticResource Win39PrimaryButtonStyle}"
+                                        Command="{Binding ExportDriversCommand}"
+                                        Margin="0,0,10,0" />
+                                <Button Content="{DynamicResource BtnRestoreDrivers}"
+                                        Style="{StaticResource Win39GlassButtonStyle}"
+                                        Command="{Binding RestoreDriversCommand}" />
+                            </StackPanel>
+                        </controls:GlassCard>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

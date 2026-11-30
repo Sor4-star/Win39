@@ -1,7 +1,16 @@
 <Application x:Class="Win39.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="MainWindow.xaml">
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+                <ResourceDictionary Source="pack://application:,,,/Win39.App;component/Skins/ClassicMiku.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Win39.App;component/Resources/Strings.pt-BR.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Win39.App;component/Resources/GlassStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

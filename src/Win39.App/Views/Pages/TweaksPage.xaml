@@ -1,0 +1,139 @@
+<UserControl x:Class="Win39.App.Views.Pages.TweaksPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Win39.App.Controls"
+             Loaded="OnLoaded">
+    <Grid Margin="24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header & Profile Buttons -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="{DynamicResource TweaksTitle}" Style="{StaticResource Win39PageTitleStyle}" />
+                <TextBlock Text="{DynamicResource TweaksWarningNote}" Style="{StaticResource Win39SubtitleStyle}" />
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Button Content="{DynamicResource ProfileSafe}"
+                        Style="{StaticResource Win39GlassButtonStyle}"
+                        Command="{Binding SelectProfileCommand}"
+                        CommandParameter="Safe"
+                        Margin="0,0,6,0" />
+                <Button Content="{DynamicResource ProfileBalanced}"
+                        Style="{StaticResource Win39GlassButtonStyle}"
+                        Command="{Binding SelectProfileCommand}"
+                        CommandParameter="Balanced"
+                        Margin="0,0,6,0" />
+                <Button Content="{DynamicResource ProfileGamer}"
+                        Style="{StaticResource Win39GlassButtonStyle}"
+                        Command="{Binding SelectProfileCommand}"
+                        CommandParameter="Gamer" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Filter & Auto Restore Point Toggle -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,12">
+            <ComboBox DockPanel.Dock="Left"
+                      Width="180"
+                      ItemsSource="{Binding Categories}"
+                      SelectedItem="{Binding SelectedCategory}" />
+            <Button DockPanel.Dock="Right"
+                    Content="{DynamicResource BtnRefresh}"
+                    Style="{StaticResource Win39GlassButtonStyle}"
+                    Command="{Binding DetectStatesCommand}"
+                    Margin="8,0,0,0" />
+            <CheckBox DockPanel.Dock="Right"
+                      Content="{DynamicResource SettingsAutoRestorePoint}"
+                      IsChecked="{Binding AutoCreateRestorePoint}"
+                      Style="{StaticResource Win39ToggleSwitchStyle}"
+                      HorizontalAlignment="Right" />
+        </DockPanel>
+
+        <!-- Tweaks List -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding FilteredTweaks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,0,8"
+                                Padding="14,11"
+                                CornerRadius="12"
+                                Background="{DynamicResource Win39CardBrush}"
+                                BorderBrush="{DynamicResource Win39BorderBrush}"
+                                BorderThickness="1">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <!-- Risk Badge -->
+                                    <Border CornerRadius="8"
+                                            Padding="8,3"
+                                            Margin="0,0,8,0"
+                                            Background="{DynamicResource Win39SurfaceBrush}"
+                                            BorderBrush="{Binding RiskLevel, Converter={StaticResource RiskToBrush}}"
+                                            BorderThickness="1">
+                                        <TextBlock Text="{Binding RiskLevel}"
+                                                   FontSize="11"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{Binding RiskLevel, Converter={StaticResource RiskToBrush}}" />
+                                    </Border>
+
+                                    <!-- Individual Revert Button ONLY when IsReversible == true -->
+                                    <Button Content="{DynamicResource BtnRevert}"
+                                            Style="{StaticResource Win39DangerButtonStyle}"
+                                            Padding="10,4"
+                                            FontSize="12"
+                                            Visibility="{Binding IsReversible, Converter={StaticResource BoolToVis}}"
+                                            Command="{Binding DataContext.RevertTweakCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+
+                                <CheckBox DockPanel.Dock="Left"
+                                          IsChecked="{Binding IsSelected}"
+                                          Style="{StaticResource Win39ToggleSwitchStyle}"
+                                          Margin="0,0,12,0" />
+
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding Name}"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="14"
+                                                   Foreground="{DynamicResource Win39TextPrimaryBrush}" />
+                                        <TextBlock Text="  •  Active"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Win39AccentPrimaryBrush}"
+                                                   Visibility="{Binding IsApplied, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding Description}"
+                                               Style="{StaticResource Win39SubtitleStyle}"
+                                               Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Bottom Action Bar -->
+        <controls:GlassCard Grid.Row="3" Margin="0,12,0,0" CardPadding="12,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="{DynamicResource BtnRestoreDefaults}"
+                            Style="{StaticResource Win39DangerButtonStyle}"
+                            Command="{Binding RestoreAllFromBackupCommand}"
+                            Margin="0,0,8,0" />
+                    <Button Content="{DynamicResource BtnApplySelected}"
+                            Style="{StaticResource Win39PrimaryButtonStyle}"
+                            Command="{Binding ApplySelectedCommand}" />
+                </StackPanel>
+                <TextBlock Text="{Binding StatusMessage}"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource Win39TextSecondaryBrush}" />
+            </DockPanel>
+        </controls:GlassCard>
+    </Grid>
+</UserControl>

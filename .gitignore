@@ -27,6 +27,7 @@ Desktop.ini
 # Local runtime / portable data
 /data/
 portable.flag
+publish/
 
 # Tooling
 .superpowers/

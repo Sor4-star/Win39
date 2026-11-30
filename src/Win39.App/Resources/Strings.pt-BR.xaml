@@ -10,11 +10,15 @@
 
     <!-- Navigation -->
     <sys:String x:Key="NavDashboard">Painel</sys:String>
+    <sys:String x:Key="NavAppStore">Loja de Apps</sys:String>
     <sys:String x:Key="NavTweaks">Otimizações</sys:String>
+    <sys:String x:Key="NavPersonalization">Personalização</sys:String>
+    <sys:String x:Key="NavMonitor">Monitor</sys:String>
+    <sys:String x:Key="NavDrivers">Drivers</sys:String>
     <sys:String x:Key="NavDebloat">Debloat</sys:String>
     <sys:String x:Key="NavCleanup">Limpeza</sys:String>
     <sys:String x:Key="NavTools">Ferramentas</sys:String>
-    <sys:String x:Key="NavSettings">Configurações</sys:String>
+    <sys:String x:Key="NavSettings">Configurações e Perfis</sys:String>
     <sys:String x:Key="NavAbout">Sobre</sys:String>
 
     <!-- Common Actions -->
@@ -31,9 +35,22 @@
     <sys:String x:Key="BtnClean">Limpar</sys:String>
     <sys:String x:Key="BtnExport">Exportar</sys:String>
     <sys:String x:Key="BtnImport">Importar</sys:String>
+    <sys:String x:Key="BtnInstall">Instalar</sys:String>
+    <sys:String x:Key="BtnUninstall">Desinstalar</sys:String>
+    <sys:String x:Key="BtnSearch">Buscar</sys:String>
+    <sys:String x:Key="BtnClear">Limpar</sys:String>
+    <sys:String x:Key="BtnCopy">Copiar</sys:String>
+    <sys:String x:Key="BtnDismiss">Dispensar</sys:String>
+
+    <!-- Titlebar & Banners -->
+    <sys:String x:Key="UacMismatchWarning">Executando elevado em uma conta de administrador diferente do usuário logado. Ajustes por usuário (HKCU) afetarão a conta elevada.</sys:String>
+    <sys:String x:Key="ToggleLogConsole">Console</sys:String>
+    <sys:String x:Key="OpenWizard">Assistente Pós-Instalação</sys:String>
 
     <!-- Dashboard -->
     <sys:String x:Key="DashboardTitle">Painel do Sistema</sys:String>
+    <sys:String x:Key="SystemSummary">Resumo do Sistema</sys:String>
+    <sys:String x:Key="LiveMetrics">Métricas ao Vivo</sys:String>
     <sys:String x:Key="CpuUsage">Uso de CPU</sys:String>
     <sys:String x:Key="RamUsage">Uso de RAM</sys:String>
     <sys:String x:Key="DiskUsage">Uso de Disco</sys:String>
@@ -41,9 +58,68 @@
     <sys:String x:Key="QuickActions">Ações Rápidas</sys:String>
     <sys:String x:Key="CreateRestorePoint">Criar Ponto de Restauração</sys:String>
     <sys:String x:Key="RestartExplorer">Reiniciar Explorer</sys:String>
+    <sys:String x:Key="PostInstallWizard">Assistente Pós-Instalação</sys:String>
+    <sys:String x:Key="WizardSubtitle">Configuração guiada em 4 passos: Restauração, Apps, Otimizações e Personalização.</sys:String>
+    <sys:String x:Key="ImportExportProfile">Perfis e Backup</sys:String>
 
-    <!-- Settings -->
-    <sys:String x:Key="SettingsTitle">Configurações</sys:String>
+    <!-- App Store -->
+    <sys:String x:Key="AppStoreTitle">Loja de Apps (Winget)</sys:String>
+    <sys:String x:Key="WingetMissingBanner">Winget (Instalador de Aplicativo) não foi detectado. Clique em Reparar para registrar o Microsoft.DesktopAppInstaller.</sys:String>
+    <sys:String x:Key="BtnRepairWinget">Reparar Winget</sys:String>
+    <sys:String x:Key="TabCatalog">Catálogo Curado</sys:String>
+    <sys:String x:Key="TabUpgrades">Atualizações</sys:String>
+    <sys:String x:Key="PresetEssential">Essenciais</sys:String>
+    <sys:String x:Key="PresetGamer">Gamer</sys:String>
+    <sys:String x:Key="PresetDev">Dev</sys:String>
+    <sys:String x:Key="SearchPlaceholder">Buscar pacotes no Winget...</sys:String>
+    <sys:String x:Key="BtnInstallSelected">Instalar Selecionados</sys:String>
+    <sys:String x:Key="BtnUpgradeSelected">Atualizar Selecionados</sys:String>
+    <sys:String x:Key="BtnCheckUpgrades">Verificar Atualizações</sys:String>
+    <sys:String x:Key="AllCategories">Todos</sys:String>
+
+    <!-- Tweaks -->
+    <sys:String x:Key="TweaksTitle">Debloat e Otimizações</sys:String>
+    <sys:String x:Key="ProfileSafe">Perfil Seguro</sys:String>
+    <sys:String x:Key="ProfileBalanced">Perfil Equilibrado</sys:String>
+    <sys:String x:Key="ProfileGamer">Perfil Gamer</sys:String>
+    <sys:String x:Key="BtnApplySelected">Aplicar Selecionados</sys:String>
+    <sys:String x:Key="BtnRestoreDefaults">Restaurar Padrões do Backup</sys:String>
+    <sys:String x:Key="TweaksWarningNote">Todas as alterações de registro e serviços têm backup automático antes de aplicar. Serviços protegidos (Defender e Update) nunca são desativados.</sys:String>
+
+    <!-- Personalization -->
+    <sys:String x:Key="PersonalizationTitle">Personalização do Windows 11</sys:String>
+    <sys:String x:Key="NativeTweaksSection">Ajustes Nativos do Windows 11</sys:String>
+    <sys:String x:Key="ThirdPartyModsSection">Mods de Interface de Terceiros</sys:String>
+    <sys:String x:Key="InstalledBadge">Instalado</sys:String>
+    <sys:String x:Key="NotInstalledBadge">Não Instalado</sys:String>
+    <sys:String x:Key="BtnOpenGitHub">GitHub</sys:String>
+
+    <!-- Monitor -->
+    <sys:String x:Key="MonitorTitle">Monitor de Hardware</sys:String>
+    <sys:String x:Key="PawnIoBannerTitle">Modo Nativo Ativo (Sem Drivers de Kernel)</sys:String>
+    <sys:String x:Key="PawnIoBannerDesc">Temperaturas e clocks de CPU/GPU exigem o driver assinado PawnIO. Instale opcionalmente via Winget para telemetria completa.</sys:String>
+    <sys:String x:Key="BtnInstallPawnIo">Instalar PawnIO (1-Clique)</sys:String>
+    <sys:String x:Key="TopProcessesTitle">Top 10 Processos</sys:String>
+    <sys:String x:Key="HardwareInventoryTitle">Inventário de Hardware</sys:String>
+    <sys:String x:Key="BtnCopyInventory">Copiar Inventário</sys:String>
+    <sys:String x:Key="NetworkLabel">Rede</sys:String>
+    <sys:String x:Key="DisksLabel">Armazenamento</sys:String>
+
+    <!-- Drivers -->
+    <sys:String x:Key="DriversTitle">Drivers e Dispositivos</sys:String>
+    <sys:String x:Key="TabDevices">Dispositivos (WMI)</sys:String>
+    <sys:String x:Key="TabDriverUpdates">Drivers via Windows Update</sys:String>
+    <sys:String x:Key="TabGpuAdvisor">Consultor GPU e Backup</sys:String>
+    <sys:String x:Key="BtnScanDevices">Escanear Dispositivos</sys:String>
+    <sys:String x:Key="BtnSearchUpdates">Buscar Atualizações de Drivers</sys:String>
+    <sys:String x:Key="BtnInstallUpdates">Instalar Atualizações Selecionadas</sys:String>
+    <sys:String x:Key="BtnExportDrivers">Exportar Drivers (pnputil)</sys:String>
+    <sys:String x:Key="BtnRestoreDrivers">Restaurar Drivers (pnputil)</sys:String>
+    <sys:String x:Key="BtnOpenOfficialSite">Download Oficial</sys:String>
+    <sys:String x:Key="DriverBackupSection">Backup e Restauração de Drivers</sys:String>
+
+    <!-- Settings & Profiles -->
+    <sys:String x:Key="SettingsTitle">Configurações e Perfis</sys:String>
     <sys:String x:Key="SettingsAppearance">Aparência</sys:String>
     <sys:String x:Key="SettingsSkin">Tema / Skin</sys:String>
     <sys:String x:Key="SettingsLanguage">Idioma</sys:String>
@@ -55,6 +131,29 @@
     <sys:String x:Key="SettingsShowLogConsole">Exibir console de logs</sys:String>
     <sys:String x:Key="SettingsOpenSkinsFolder">Abrir pasta de skins</sys:String>
     <sys:String x:Key="SettingsOpenLogsFolder">Abrir pasta de logs</sys:String>
+    <sys:String x:Key="SkinGalleryTitle">Galeria de Skins Miku</sys:String>
+    <sys:String x:Key="PortableModeLabel">Modo Portátil (./data)</sys:String>
+    <sys:String x:Key="InstalledModeLabel">Modo Padrão (%AppData%\Win39)</sys:String>
+    <sys:String x:Key="ProfilesSectionTitle">Exportar e Importar Perfis (JSON)</sys:String>
+    <sys:String x:Key="ProfileNameLabel">Nome do Perfil</sys:String>
+    <sys:String x:Key="BtnExportProfile">Exportar Perfil Atual</sys:String>
+    <sys:String x:Key="BtnImportProfile">Importar Perfil JSON</sys:String>
+    <sys:String x:Key="BtnApplyProfile">Aplicar Perfil Importado</sys:String>
+    <sys:String x:Key="WarningsLabel">Avisos de Validação</sys:String>
+
+    <!-- Wizard -->
+    <sys:String x:Key="WizardTitle">Assistente Pós-Instalação Win39</sys:String>
+    <sys:String x:Key="WizardStep1">1. Restauração</sys:String>
+    <sys:String x:Key="WizardStep2">2. Apps</sys:String>
+    <sys:String x:Key="WizardStep3">3. Otimizações</sys:String>
+    <sys:String x:Key="WizardStep4">4. Revisar e Aplicar</sys:String>
+    <sys:String x:Key="BtnBack">Voltar</sys:String>
+    <sys:String x:Key="BtnNext">Avançar</sys:String>
+    <sys:String x:Key="BtnFinish">Concluir</sys:String>
+    <sys:String x:Key="WizardCreateRestorePointDesc">Crie um Ponto de Restauração do Windows antes de fazer alterações. Altamente recomendado após formatar.</sys:String>
+    <sys:String x:Key="WizardChoosePresetDesc">Selecione um preset opcional de aplicativos Winget para instalar automaticamente.</sys:String>
+    <sys:String x:Key="WizardChooseProfileDesc">Escolha um perfil de otimização/debloat e ajustes de personalização do Windows 11.</sys:String>
+    <sys:String x:Key="WizardReviewDesc">Revise suas escolhas e clique em Aplicar para executar tudo com progresso em tempo real.</sys:String>
 
     <!-- Status & Safety -->
     <sys:String x:Key="StatusReady">Pronto</sys:String>
