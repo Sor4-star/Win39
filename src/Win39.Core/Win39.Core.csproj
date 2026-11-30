@@ -11,4 +11,8 @@
     <PackageReference Include="System.Management" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Data\apps-catalog.json" />
+  </ItemGroup>
+
 </Project>

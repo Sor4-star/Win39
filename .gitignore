@@ -25,7 +25,7 @@ Desktop.ini
 .DS_Store
 
 # Local runtime / portable data
-data/
+/data/
 portable.flag
 
 # Tooling
