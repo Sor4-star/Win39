@@ -267,7 +267,8 @@ public sealed class PersonalizationTests : IDisposable
         Assert.Contains(runner.Invocations, inv =>
             string.Equals(inv.FileName, "winget", StringComparison.OrdinalIgnoreCase) &&
             inv.Arguments.Contains("install", StringComparison.OrdinalIgnoreCase) &&
-            inv.Arguments.Contains("--id \"RamenSoftware.Windhawk\"", StringComparison.Ordinal));
+            (inv.Arguments.Contains("--id RamenSoftware.Windhawk", StringComparison.Ordinal) ||
+             inv.Arguments.Contains("--id \"RamenSoftware.Windhawk\"", StringComparison.Ordinal)));
 
         var detected = await service.DetectInstalledAsync();
         Assert.True(detected["windhawk"]);
@@ -278,6 +279,7 @@ public sealed class PersonalizationTests : IDisposable
         Assert.Contains(runner.Invocations, inv =>
             string.Equals(inv.FileName, "winget", StringComparison.OrdinalIgnoreCase) &&
             inv.Arguments.Contains("uninstall", StringComparison.OrdinalIgnoreCase) &&
-            inv.Arguments.Contains("--id \"RamenSoftware.Windhawk\"", StringComparison.Ordinal));
+            (inv.Arguments.Contains("--id RamenSoftware.Windhawk", StringComparison.Ordinal) ||
+             inv.Arguments.Contains("--id \"RamenSoftware.Windhawk\"", StringComparison.Ordinal)));
     }
 }

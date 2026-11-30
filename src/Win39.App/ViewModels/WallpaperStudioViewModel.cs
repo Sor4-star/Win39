@@ -866,6 +866,21 @@ public sealed partial class WallpaperStudioViewModel : ObservableObject
     private async Task UploadWallpaperAsync(LocalWallpaperEntry? entry)
     {
         if (entry is null || IsBusy) return;
+
+        var confirm = MessageBox.Show(
+            $"A imagem '{entry.FileName}' será enviada para o serviço público anônimo de terceiros catbox.moe.\n\n" +
+            "Aviso de privacidade: qualquer pessoa com o link gerado poderá acessar o arquivo, e o Win39 não tem controle de remoção sobre arquivos hospedados no Catbox.\n\n" +
+            "Deseja continuar com o upload?",
+            "Win39 — Confirmar upload externo (Catbox)",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        if (confirm != MessageBoxResult.Yes)
+        {
+            StatusMessage = "Upload para Catbox cancelado.";
+            return;
+        }
+
         IsBusy = true;
         StatusMessage = $"Enviando '{entry.FileName}' para Catbox...";
         try

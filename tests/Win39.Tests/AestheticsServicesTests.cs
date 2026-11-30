@@ -193,6 +193,50 @@ public sealed class AestheticsServicesTests : IDisposable
         Assert.False(reg.ReadValue("HKLM", SystemIconService.WindhawkTaskbarStylerSettingsSubKey, "controlStyles[1].styles[0]").Exists);
     }
 
+    [Fact]
+    public async Task SystemBrandingService_PersistAtLogon_UsesScriptFileInsteadOfLongEncodedCommand()
+    {
+        var paths = new AppPaths(_tempDir, _tempDir);
+        var log = new LogService(paths);
+        var reg = new InMemoryRegistry();
+        reg.WriteValue("HKLM", SystemBrandingService.CpuSubKeyPrefix + "0", "ProcessorNameString", "Stock CPU", "String");
+        var backup = new TweakBackupStore(paths, log);
+        var runner = new FakeRunner();
+        var svc = new SystemBrandingService(reg, backup, runner, log);
+
+        var longCpuName = new string('A', 220) + " Miku Edition";
+        await svc.SetCpuDisplayNameAsync(longCpuName, persistAtLogon: true);
+
+        var scriptPath = Path.Combine(paths.ProtectedBackupsDirectory, SystemBrandingService.CpuLogonScriptFileName);
+        Assert.True(File.Exists(scriptPath));
+        var scriptText = await File.ReadAllTextAsync(scriptPath);
+        Assert.Contains(longCpuName, scriptText);
+
+        Assert.Single(runner.Calls);
+        Assert.Contains("-File", runner.Calls[0]);
+        Assert.DoesNotContain("-EncodedCommand", runner.Calls[0]);
+
+        await svc.RestoreCpuDisplayNameAsync();
+        Assert.False(File.Exists(scriptPath));
+    }
+
+    [Theory]
+    [InlineData("https://tenor.com/search/miku-gifs", true)]
+    [InlineData("https://media.tenor.com/abc/miku.gif", true)]
+    [InlineData("https://www.pinterest.com/search/pins/?q=miku", true)]
+    [InlineData("https://i.pinimg.com/originals/ab/cd/ef.png", true)]
+    [InlineData("http://www.rw-designer.com/cursor-search?q=miku", true)]
+    [InlineData("https://wallhaven.cc/search?q=miku", true)]
+    [InlineData("about:blank", true)]
+    [InlineData("https://evil.example.com/phish", false)]
+    [InlineData("https://tenor.com.evil.com/fake", false)]
+    [InlineData("file:///C:/Windows/System32/cmd.exe", false)]
+    [InlineData("javascript:alert(1)", false)]
+    public void EmbeddedMediaBrowser_IsAllowedNavigationUri_RestrictsToPortalDomains(string uri, bool expected)
+    {
+        Assert.Equal(expected, Win39.App.Controls.EmbeddedMediaBrowser.IsAllowedNavigationUri(uri));
+    }
+
     private sealed class FakeRunner : ICommandRunner
     {
         public List<string> Calls { get; } = [];

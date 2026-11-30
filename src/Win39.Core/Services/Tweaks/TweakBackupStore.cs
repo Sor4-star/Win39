@@ -29,9 +29,11 @@ public sealed class TweakBackupStore
     {
         _paths = paths ?? throw new ArgumentNullException(nameof(paths));
         _log = log ?? throw new ArgumentNullException(nameof(log));
-        _backupFilePath = Path.Combine(_paths.BackupsDirectory, BackupFileName);
+        _backupFilePath = Path.Combine(_paths.ProtectedBackupsDirectory, BackupFileName);
         _entries = LoadFromDisk();
     }
+
+    public AppPaths Paths => _paths;
 
     public void RecordBaselineIfMissing(string key, TweakBaselineEntry entry)
     {
@@ -122,8 +124,11 @@ public sealed class TweakBackupStore
     {
         try
         {
-            Directory.CreateDirectory(_paths.BackupsDirectory);
-            var tempPath = Path.Combine(_paths.BackupsDirectory, $"{BackupFileName}.{Guid.NewGuid():N}.tmp");
+            var directory = _paths.ProtectedBackupsDirectory;
+            Directory.CreateDirectory(directory);
+            ProtectedStorageAcl.ApplyAdminOnlyDirectoryAclIfElevated(directory, _paths.IsPortable, _log, LogSource);
+
+            var tempPath = Path.Combine(directory, $"{BackupFileName}.{Guid.NewGuid():N}.tmp");
             var json = JsonSerializer.Serialize(_entries, JsonOptions);
             File.WriteAllText(tempPath, json);
             File.Move(tempPath, _backupFilePath, overwrite: true);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Win39.Core.Models;
@@ -8,11 +9,28 @@ using Win39.Core.Services.System;
 
 namespace Win39.Core.Services.Apps;
 
-public sealed class WingetService
+public sealed partial class WingetService
 {
     private const string LogSource = "WingetService";
-    private const string NonInteractiveFlags = "--accept-package-agreements --accept-source-agreements --disable-interactivity";
-    private const string SourceOnlyFlags = "--accept-source-agreements --disable-interactivity";
+
+    [GeneratedRegex("^[A-Za-z0-9][A-Za-z0-9._+-]{1,127}$", RegexOptions.CultureInvariant)]
+    private static partial Regex ValidPackageIdRegex();
+
+    private static readonly string[] NonInteractiveFlags =
+    [
+        "--accept-package-agreements",
+        "--accept-source-agreements",
+        "--disable-interactivity"
+    ];
+
+    private static readonly string[] SourceOnlyFlags =
+    [
+        "--accept-source-agreements",
+        "--disable-interactivity"
+    ];
+
+    public static bool IsValidPackageId(string? packageId) =>
+        !string.IsNullOrWhiteSpace(packageId) && ValidPackageIdRegex().IsMatch(packageId.Trim());
 
     private readonly ICommandRunner _runner;
     private readonly ILogService _log;
@@ -59,16 +77,19 @@ public sealed class WingetService
 
     public async Task<bool> RepairOrBootstrapAsync(Action<string>? onLog = null, CancellationToken ct = default)
     {
-        const string psCommand =
-            "-NoProfile -ExecutionPolicy Bypass -Command " +
-            "\"Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\"";
+        string[] psArgs =
+        [
+            "-NoProfile",
+            "-Command",
+            "Add-AppxPackage -RegisterByFamilyName -MainPackage Microsoft.DesktopAppInstaller_8wekyb3d8bbwe"
+        ];
 
         _log.Info(LogSource, "Attempting to repair or register Microsoft.DesktopAppInstaller (winget)...");
         onLog?.Invoke("Repairing / registering Windows App Installer (winget)...");
 
         try
         {
-            var result = await _runner.RunAsync("powershell.exe", psCommand, onLog, ct).ConfigureAwait(false);
+            var result = await _runner.RunAsync("powershell.exe", psArgs, onLog, ct).ConfigureAwait(false);
             if (result.ExitCode == 0)
             {
                 _log.Info(LogSource, "Winget repair/bootstrap command completed successfully.");
@@ -99,8 +120,8 @@ public sealed class WingetService
             return [];
         }
 
-        var safeQuery = SanitizeArgument(query);
-        var args = $"search --query \"{safeQuery}\" {SourceOnlyFlags}";
+        var args = new List<string> { "search", "--query", query.Trim() };
+        args.AddRange(SourceOnlyFlags);
 
         try
         {
@@ -120,7 +141,8 @@ public sealed class WingetService
 
     public async Task<IReadOnlyList<WingetPackageRow>> GetUpgradesAsync(CancellationToken ct = default)
     {
-        var args = $"upgrade {SourceOnlyFlags}";
+        var args = new List<string> { "upgrade" };
+        args.AddRange(SourceOnlyFlags);
 
         try
         {
@@ -168,13 +190,16 @@ public sealed class WingetService
 
     public async Task<bool> UninstallAsync(string packageId, Action<string>? onLog = null, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(packageId))
+        if (!IsValidPackageId(packageId))
         {
+            _log.Warn(LogSource, $"Rejected invalid Winget package ID '{packageId}'.");
+            onLog?.Invoke($"Invalid Winget package ID '{packageId}'.");
             return false;
         }
 
-        var safeId = SanitizeArgument(packageId);
-        var args = $"uninstall --id \"{safeId}\" -e --silent {SourceOnlyFlags}";
+        var safeId = packageId.Trim();
+        var args = new List<string> { "uninstall", "--id", safeId, "-e", "--silent" };
+        args.AddRange(SourceOnlyFlags);
 
         _log.Info(LogSource, $"Uninstalling package '{safeId}'...");
         onLog?.Invoke($"Uninstalling {safeId}...");
@@ -239,39 +264,48 @@ public sealed class WingetService
             onLog?.Invoke($"{inProgressLabel} {id} ({completed + 1}/{targets.Length})...");
             _log.Info(LogSource, $"{inProgressLabel} package '{id}'...");
 
-            var safeId = SanitizeArgument(id);
-            var args = $"{verb} --id \"{safeId}\" -e --silent {NonInteractiveFlags}";
-
             var itemSucceeded = false;
             string message;
 
-            try
+            if (!IsValidPackageId(id))
             {
-                var result = await _runner.RunAsync("winget", args, onLog, ct).ConfigureAwait(false);
-                if (result.ExitCode == 0)
-                {
-                    itemSucceeded = true;
-                    message = $"{completedLabel} {id}";
-                    _log.Info(LogSource, message);
-                }
-                else
-                {
-                    var detail = ExtractFirstNonEmptyLine(result.StandardError)
-                        ?? ExtractFirstNonEmptyLine(result.StandardOutput)
-                        ?? $"exit code {result.ExitCode}";
-                    message = $"Failed to {verb} {id}: {detail}";
-                    _log.Warn(LogSource, message);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                message = $"Failed to {verb} {id}: {ex.Message}";
-                _log.Error(LogSource, message, ex);
+                message = $"Rejected invalid Winget package ID '{id}'.";
+                _log.Warn(LogSource, message);
                 onLog?.Invoke(message);
+            }
+            else
+            {
+                var args = new List<string> { verb, "--id", id, "-e", "--silent" };
+                args.AddRange(NonInteractiveFlags);
+
+                try
+                {
+                    var result = await _runner.RunAsync("winget", args, onLog, ct).ConfigureAwait(false);
+                    if (result.ExitCode == 0)
+                    {
+                        itemSucceeded = true;
+                        message = $"{completedLabel} {id}";
+                        _log.Info(LogSource, message);
+                    }
+                    else
+                    {
+                        var detail = ExtractFirstNonEmptyLine(result.StandardError)
+                            ?? ExtractFirstNonEmptyLine(result.StandardOutput)
+                            ?? $"exit code {result.ExitCode}";
+                        message = $"Failed to {verb} {id}: {detail}";
+                        _log.Warn(LogSource, message);
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    message = $"Failed to {verb} {id}: {ex.Message}";
+                    _log.Error(LogSource, message, ex);
+                    onLog?.Invoke(message);
+                }
             }
 
             if (itemSucceeded)
@@ -291,9 +325,6 @@ public sealed class WingetService
 
         return new BatchOperationResult(succeeded, failed, failedItems, messages);
     }
-
-    private static string SanitizeArgument(string value) =>
-        value.Trim().Replace("\"", string.Empty, StringComparison.Ordinal);
 
     private static string? ExtractFirstNonEmptyLine(string? text)
     {

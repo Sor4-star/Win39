@@ -16,6 +16,9 @@ public sealed partial class TweakEngineService
 {
     private const string LogSource = nameof(TweakEngineService);
 
+    [GeneratedRegex("^[A-Za-z0-9_.-]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex SafeServiceNameRegex();
+
     private static readonly HashSet<string> ProtectedServices = new(StringComparer.OrdinalIgnoreCase)
     {
         "WinDefend",
@@ -413,9 +416,10 @@ public sealed partial class TweakEngineService
 
         var escaped = pattern.Replace("'", "''", StringComparison.Ordinal);
         var command = $"Get-AppxPackage -Name '*{escaped}*' | Remove-AppxPackage -ErrorAction SilentlyContinue";
+        var encodedCommand = Convert.ToBase64String(global::System.Text.Encoding.Unicode.GetBytes(command));
         var result = await _runner.RunAsync(
             "powershell.exe",
-            $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"{command}\"",
+            ["-NoProfile", "-NonInteractive", "-EncodedCommand", encodedCommand],
             onLog,
             ct).ConfigureAwait(false);
 
@@ -586,6 +590,12 @@ public sealed partial class TweakEngineService
                     throw new InvalidOperationException($"Malformed registry backup key '{entry.Key}'.");
                 }
 
+                if (!IsCatalogRegistryTarget(hive, subKey, valueName))
+                {
+                    throw new InvalidOperationException(
+                        $"Refusing to revert registry key '{entry.Key}' because it is not in the tweaks catalog.");
+                }
+
                 RevertRegistryFromBaseline(hive, subKey, valueName, entry);
                 break;
             }
@@ -595,6 +605,12 @@ public sealed partial class TweakEngineService
                 var serviceName = entry.Key.StartsWith("svc:", StringComparison.OrdinalIgnoreCase)
                     ? entry.Key[4..]
                     : entry.Key;
+                if (!SafeServiceNameRegex().IsMatch(serviceName) || !IsCatalogServiceTarget(serviceName))
+                {
+                    throw new InvalidOperationException(
+                        $"Refusing to revert service '{serviceName}' because it is invalid or not in the tweaks catalog.");
+                }
+
                 var scMode = "auto";
                 if (entry.ExistedBefore && entry.OriginalValueJson is not null)
                 {
@@ -620,10 +636,16 @@ public sealed partial class TweakEngineService
                     : null;
                 if (!string.IsNullOrWhiteSpace(guid))
                 {
-                    var result = await _runner.RunAsync("powercfg.exe", $"/setactive {guid}", onLog, ct).ConfigureAwait(false);
+                    if (!Guid.TryParse(guid, out var parsedGuid))
+                    {
+                        throw new InvalidOperationException($"Refusing to revert invalid power plan GUID '{guid}'.");
+                    }
+
+                    var canonicalGuid = parsedGuid.ToString("D");
+                    var result = await _runner.RunAsync("powercfg.exe", $"/setactive {canonicalGuid}", onLog, ct).ConfigureAwait(false);
                     if (result.ExitCode != 0)
                     {
-                        throw new InvalidOperationException($"powercfg revert failed for '{guid}' (exit {result.ExitCode}).");
+                        throw new InvalidOperationException($"powercfg revert failed for '{canonicalGuid}' (exit {result.ExitCode}).");
                     }
                 }
                 break;
@@ -633,6 +655,46 @@ public sealed partial class TweakEngineService
                 onLog?.Invoke($"Baseline '{entry.Key}' cleared (reinstall from Microsoft Store if needed).");
                 break;
         }
+    }
+
+    private bool IsCatalogRegistryTarget(string hive, string subKey, string valueName)
+    {
+        foreach (var tweak in _catalog.GetAllTweaks())
+        {
+            foreach (var action in tweak.Actions)
+            {
+                if (!string.Equals(action.Kind, "Registry", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                if (string.Equals(action.Hive, hive, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(action.SubKey, subKey, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(action.ValueName ?? string.Empty, valueName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsCatalogServiceTarget(string serviceName)
+    {
+        foreach (var tweak in _catalog.GetAllTweaks())
+        {
+            foreach (var action in tweak.Actions)
+            {
+                if (string.Equals(action.Kind, "ServiceStartMode", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(action.ServiceName, serviceName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private void RevertRegistryFromBaseline(string hive, string subKey, string valueName, TweakBaselineEntry baseline)

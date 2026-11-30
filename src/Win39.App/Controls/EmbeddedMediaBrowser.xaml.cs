@@ -16,6 +16,18 @@ public partial class EmbeddedMediaBrowser : UserControl
 {
     private static readonly HttpClient SharedHttp = CreateHttpClient();
 
+    private static readonly string[] AllowedPortalDomains =
+    [
+        "tenor.com",
+        "pinterest.com",
+        "pinimg.com",
+        "giphy.com",
+        "rw-designer.com",
+        "myinstants.com",
+        "moewalls.com",
+        "wallhaven.cc"
+    ];
+
     private AppPaths? _paths;
     private ILogService? _log;
     private string _activePortal = "tenor";
@@ -64,7 +76,14 @@ public partial class EmbeddedMediaBrowser : UserControl
 
             var core = BrowserView.CoreWebView2;
             core.Settings.AreDefaultContextMenusEnabled = true;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.AreDefaultScriptDialogsEnabled = false;
+            core.Settings.AreHostObjectsAllowed = false;
+            core.Settings.AreBrowserAcceleratorKeysEnabled = false;
             core.Settings.IsStatusBarEnabled = false;
+            core.Settings.IsZoomControlEnabled = false;
+            core.NavigationStarting += OnNavigationStarting;
+            core.NewWindowRequested += OnNewWindowRequested;
             core.ContextMenuRequested += OnContextMenuRequested;
             core.DownloadStarting += OnDownloadStarting;
 
@@ -96,6 +115,8 @@ public partial class EmbeddedMediaBrowser : UserControl
         {
             if (BrowserView.CoreWebView2 is not null)
             {
+                BrowserView.CoreWebView2.NavigationStarting -= OnNavigationStarting;
+                BrowserView.CoreWebView2.NewWindowRequested -= OnNewWindowRequested;
                 BrowserView.CoreWebView2.ContextMenuRequested -= OnContextMenuRequested;
                 BrowserView.CoreWebView2.DownloadStarting -= OnDownloadStarting;
             }
@@ -105,6 +126,67 @@ public partial class EmbeddedMediaBrowser : UserControl
         catch
         {
             // Ignore cleanup errors.
+        }
+    }
+
+    public static bool IsAllowedNavigationUri(string? uri)
+    {
+        if (string.IsNullOrWhiteSpace(uri))
+        {
+            return false;
+        }
+
+        if (string.Equals(uri, "about:blank", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (!Uri.TryCreate(uri.Trim(), UriKind.Absolute, out var parsed))
+        {
+            return false;
+        }
+
+        var isHttpOrHttps = string.Equals(parsed.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(parsed.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase);
+        if (!isHttpOrHttps || string.IsNullOrWhiteSpace(parsed.Host))
+        {
+            return false;
+        }
+
+        foreach (var domain in AllowedPortalDomains)
+        {
+            if (string.Equals(parsed.Host, domain, StringComparison.OrdinalIgnoreCase) ||
+                parsed.Host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void OnNavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
+    {
+        if (IsAllowedNavigationUri(e.Uri))
+        {
+            return;
+        }
+
+        e.Cancel = true;
+        StatusText.Text = "Navegação bloqueada: domínio fora da lista permitida.";
+        _log?.Warn(nameof(EmbeddedMediaBrowser), $"Blocked WebView2 navigation to disallowed URI: '{e.Uri}'.");
+    }
+
+    private void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
+    {
+        e.Handled = true;
+        if (IsAllowedNavigationUri(e.Uri) && BrowserView.CoreWebView2 is not null)
+        {
+            BrowserView.CoreWebView2.Navigate(e.Uri);
+        }
+        else
+        {
+            _log?.Warn(nameof(EmbeddedMediaBrowser), $"Blocked WebView2 popup to '{e.Uri}'.");
         }
     }
 

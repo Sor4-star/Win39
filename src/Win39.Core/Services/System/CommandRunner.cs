@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
@@ -9,7 +10,7 @@ namespace Win39.Core.Services.System;
 
 public sealed class CommandRunner : ICommandRunner
 {
-    public async Task<CommandResult> RunAsync(
+    public Task<CommandResult> RunAsync(
         string fileName,
         string arguments,
         Action<string>? onOutput = null,
@@ -28,10 +29,45 @@ public sealed class CommandRunner : ICommandRunner
             CreateNoWindow = true,
         };
 
+        return ExecuteProcessAsync(startInfo, onOutput, ct);
+    }
+
+    public Task<CommandResult> RunAsync(
+        string fileName,
+        IReadOnlyList<string> arguments,
+        Action<string>? onOutput = null,
+        CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
+        ArgumentNullException.ThrowIfNull(arguments);
+        ct.ThrowIfCancellationRequested();
+
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = fileName,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        };
+
+        foreach (var arg in arguments)
+        {
+            startInfo.ArgumentList.Add(arg ?? string.Empty);
+        }
+
+        return ExecuteProcessAsync(startInfo, onOutput, ct);
+    }
+
+    private static async Task<CommandResult> ExecuteProcessAsync(
+        ProcessStartInfo startInfo,
+        Action<string>? onOutput,
+        CancellationToken ct)
+    {
         using var process = new Process { StartInfo = startInfo };
         if (!process.Start())
         {
-            throw new InvalidOperationException($"Failed to start process '{fileName}'.");
+            throw new InvalidOperationException($"Failed to start process '{startInfo.FileName}'.");
         }
 
         using var cancellationRegistration = ct.Register(() =>

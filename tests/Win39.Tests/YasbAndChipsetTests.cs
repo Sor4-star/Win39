@@ -101,9 +101,9 @@ public sealed class YasbAndChipsetTests : IDisposable
 
         var theme = new YasbThemeItem(
             "miku", "Miku Bar", "Teal", "miku39", "2026-11-10",
-            "https://example.com/styles.css",
-            "https://example.com/config.yaml",
-            "https://example.com/image.png",
+            "https://raw.githubusercontent.com/amnweb/yasb-themes/main/themes/miku/styles.css",
+            "https://raw.githubusercontent.com/amnweb/yasb-themes/main/themes/miku/config.yaml",
+            "https://raw.githubusercontent.com/amnweb/yasb-themes/main/themes/miku/image.png",
             null,
             ["Clock"]);
 
@@ -117,6 +117,31 @@ public sealed class YasbAndChipsetTests : IDisposable
         Assert.True(restored);
         Assert.Equal("original: true", await File.ReadAllTextAsync(svc.ConfigYamlPath));
         Assert.Equal("/* original */", await File.ReadAllTextAsync(svc.StylesCssPath));
+    }
+
+    [Theory]
+    [InlineData("https://example.com/config.yaml", "https://raw.githubusercontent.com/amnweb/yasb-themes/main/styles.css")]
+    [InlineData("http://raw.githubusercontent.com/amnweb/yasb-themes/main/config.yaml", "https://raw.githubusercontent.com/amnweb/yasb-themes/main/styles.css")]
+    [InlineData("https://raw.githubusercontent.com/amnweb/yasb-themes/main/../evil/config.yaml", "https://raw.githubusercontent.com/amnweb/yasb-themes/main/styles.css")]
+    [InlineData("https://raw.githubusercontent.com/amnweb/yasb-themes/main/config.yaml", "https://evil.org/styles.css")]
+    public async Task YasbService_ApplyThemeAsync_RejectsUntrustedUrls(string configUrl, string styleUrl)
+    {
+        var paths = new AppPaths(_tempDir, _tempDir);
+        var logger = new LogService(paths);
+        var winget = new WingetService(new StubCommandRunner(), logger);
+        var yasbDir = Path.Combine(_tempDir, "yasb-untrusted");
+        using var http = new HttpClient(new StubHttpHandler());
+        var svc = new YasbService(winget, logger, http, yasbDir);
+
+        var theme = new YasbThemeItem(
+            "evil", "Evil Theme", "Desc", "attacker", "2026-11-10",
+            styleUrl,
+            configUrl,
+            string.Empty,
+            null,
+            []);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => svc.ApplyThemeAsync(theme, restartYasb: false));
     }
 
     private sealed class StubCommandRunner : ICommandRunner

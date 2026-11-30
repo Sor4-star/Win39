@@ -234,6 +234,36 @@ public sealed class WingetAndCatalogTests
         Assert.False(string.IsNullOrWhiteSpace(status.Message));
     }
 
+    [Theory]
+    [InlineData("Mozilla.Firefox", true)]
+    [InlineData("7zip.7zip", true)]
+    [InlineData("Notepad++.Notepad++", true)]
+    [InlineData("Microsoft.VCRedist.2015+.x64", true)]
+    [InlineData("pkg\\", false)]
+    [InlineData("pkg --force", false)]
+    [InlineData("a", false)]
+    [InlineData("", false)]
+    public void WingetService_IsValidPackageId_ValidatesStrictPattern(string id, bool expected)
+    {
+        Assert.Equal(expected, WingetService.IsValidPackageId(id));
+    }
+
+    [Fact]
+    public async Task WingetService_InstallBatchAsync_RejectsInvalidPackageIdsWithoutInvokingRunner()
+    {
+        var log = new LogService();
+        var runner = new FakeCommandRunner((_, _, _, _) =>
+            Task.FromResult(new CommandResult(0, string.Empty, string.Empty)));
+        var service = new WingetService(runner, log);
+
+        var result = await service.InstallBatchAsync(["bad\\", "bad --silent", "Mozilla.Firefox"]);
+
+        Assert.Equal(1, result.Succeeded);
+        Assert.Equal(2, result.Failed);
+        Assert.Single(runner.Invocations);
+        Assert.Contains("Mozilla.Firefox", runner.Invocations[0].Arguments);
+    }
+
     private sealed class SyncProgress<T>(Action<T> handler) : IProgress<T>
     {
         public void Report(T value) => handler(value);

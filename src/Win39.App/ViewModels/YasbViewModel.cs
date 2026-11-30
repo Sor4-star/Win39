@@ -176,6 +176,20 @@ public sealed partial class YasbViewModel : ObservableObject
     private async Task ApplyThemeAsync(YasbThemeCardVm? card)
     {
         if (card is null || IsBusy) return;
+
+        var confirm = System.Windows.MessageBox.Show(
+            $"O tema '{card.Name}' (por {card.Author}) será baixado de amnweb/yasb-themes e substituirá seu config.yaml e styles.css.\n\n" +
+            "Configs do YASB podem definir widgets que executam comandos locais. Deseja aplicar este tema?",
+            "Win39 — Confirmar tema do YASB",
+            System.Windows.MessageBoxButton.YesNo,
+            System.Windows.MessageBoxImage.Warning);
+
+        if (confirm != System.Windows.MessageBoxResult.Yes)
+        {
+            StatusMessage = "Aplicação do tema YASB cancelada.";
+            return;
+        }
+
         IsBusy = true;
         StatusMessage = $"Downloading & applying '{card.Name}'...";
         try

@@ -29,7 +29,7 @@ public sealed class RestorePointService
         var escaped = safeDescription.Replace("'", "''", StringComparison.Ordinal);
         var command = $"Checkpoint-Computer -Description '{escaped}' -RestorePointType 'MODIFY_SETTINGS'";
         var encodedCommand = Convert.ToBase64String(Encoding.Unicode.GetBytes(command));
-        var arguments = $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encodedCommand}";
+        string[] arguments = ["-NoProfile", "-NonInteractive", "-EncodedCommand", encodedCommand];
 
         onLog?.Invoke($"Creating Windows System Restore Point: {safeDescription}");
         _log.Info(LogSource, $"Creating System Restore Point '{safeDescription}'.");

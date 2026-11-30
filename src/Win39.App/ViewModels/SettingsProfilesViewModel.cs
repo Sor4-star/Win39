@@ -319,6 +319,24 @@ public sealed partial class SettingsProfilesViewModel : ObservableObject
             return;
         }
 
+        var outOfCatalog = _profileService.GetOutOfCatalogAppIds(ImportedProfile);
+        if (outOfCatalog.Count > 0)
+        {
+            var listing = string.Join("\n• ", outOfCatalog);
+            var confirm = System.Windows.MessageBox.Show(
+                "Este perfil contém pacotes Winget fora do catálogo curado do Win39 que serão instalados silenciosamente como administrador:\n\n" +
+                $"• {listing}\n\nDeseja continuar com a instalação?",
+                "Win39 — Confirmar pacotes fora do catálogo",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Warning);
+
+            if (confirm != System.Windows.MessageBoxResult.Yes)
+            {
+                StatusMessage = "Aplicação do perfil cancelada.";
+                return;
+            }
+        }
+
         IsBusy = true;
         StatusMessage = $"Applying profile '{ImportedProfile.Name}'...";
         try

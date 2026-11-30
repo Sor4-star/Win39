@@ -30,6 +30,10 @@ public sealed class SystemBrandingService
     public const string GpuClassSubKey = GpuClassRootSubKey + @"\0000";
     public const string OemSubKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation";
     public const string CpuLogonTaskName = "Win39-CpuBranding";
+    public const string CpuLogonScriptFileName = "cpu-branding.ps1";
+
+    private string CpuLogonScriptPath =>
+        Path.Combine(_backupStore.Paths.ProtectedBackupsDirectory, CpuLogonScriptFileName);
 
     private readonly IRegistryAccessor _registry;
     private readonly TweakBackupStore _backupStore;
@@ -115,13 +119,33 @@ public sealed class SystemBrandingService
 
         if (persistAtLogon)
         {
+            var directory = _backupStore.Paths.ProtectedBackupsDirectory;
+            Directory.CreateDirectory(directory);
+            ProtectedStorageAcl.ApplyAdminOnlyDirectoryAclIfElevated(
+                directory,
+                _backupStore.Paths.IsPortable,
+                _log,
+                nameof(SystemBrandingService));
+
             var escaped = trimmed.Replace("'", "''");
-            var psScript = $"Get-ChildItem 'HKLM:\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor' | ForEach-Object {{ Set-ItemProperty -Path $_.PSPath -Name 'ProcessorNameString' -Value '{escaped}' }}";
-            var encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(psScript));
-            await _runner.RunAsync(
-                "schtasks.exe",
-                $"/Create /TN \"{CpuLogonTaskName}\" /SC ONLOGON /RL HIGHEST /F /TR \"powershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand {encoded}\"",
-                ct: ct).ConfigureAwait(false);
+            var psScript =
+                $"Get-ChildItem 'HKLM:\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor' | " +
+                $"ForEach-Object {{ Set-ItemProperty -Path $_.PSPath -Name 'ProcessorNameString' -Value '{escaped}' }}";
+
+            await File.WriteAllTextAsync(CpuLogonScriptPath, psScript, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true), ct)
+                .ConfigureAwait(false);
+
+            string[] args =
+            [
+                "/Create",
+                "/TN", CpuLogonTaskName,
+                "/SC", "ONLOGON",
+                "/RL", "HIGHEST",
+                "/F",
+                "/TR", $"powershell.exe -NoProfile -WindowStyle Hidden -File \"{CpuLogonScriptPath}\""
+            ];
+
+            await _runner.RunAsync("schtasks.exe", args, ct: ct).ConfigureAwait(false);
         }
 
         _log.Info(nameof(SystemBrandingService), $"Updated cosmetic CPU display name to '{trimmed}' (PersistAtLogon={persistAtLogon}).");
@@ -129,7 +153,15 @@ public sealed class SystemBrandingService
 
     public async Task RestoreCpuDisplayNameAsync(CancellationToken ct = default)
     {
-        await _runner.RunAsync("schtasks.exe", $"/Delete /TN \"{CpuLogonTaskName}\" /F", ct: ct).ConfigureAwait(false);
+        await _runner.RunAsync(
+            "schtasks.exe",
+            ["/Delete", "/TN", CpuLogonTaskName, "/F"],
+            ct: ct).ConfigureAwait(false);
+
+        if (File.Exists(CpuLogonScriptPath))
+        {
+            File.Delete(CpuLogonScriptPath);
+        }
 
         var baseline = _backupStore.GetBaseline(BuildKey("HKLM", CpuSubKeyPrefix + "0", "ProcessorNameString"));
         if (baseline?.OriginalValueJson is not null)

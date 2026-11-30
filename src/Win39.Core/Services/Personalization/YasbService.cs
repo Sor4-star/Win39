@@ -183,6 +183,16 @@ public sealed class YasbService
     {
         ArgumentNullException.ThrowIfNull(theme);
 
+        if (!IsAllowedThemeUrl(theme.ConfigUrl))
+        {
+            throw new InvalidOperationException($"Blocked untrusted YASB config URL: '{theme.ConfigUrl}'.");
+        }
+
+        if (!IsAllowedThemeUrl(theme.StyleUrl))
+        {
+            throw new InvalidOperationException($"Blocked untrusted YASB style URL: '{theme.StyleUrl}'.");
+        }
+
         Directory.CreateDirectory(_configDirectory);
         BackupCurrentConfigIfNeeded();
 
@@ -201,6 +211,28 @@ public sealed class YasbService
         }
 
         return true;
+    }
+
+    public static bool IsAllowedThemeUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return false;
+        }
+
+        if (url.Contains("..", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri))
+        {
+            return false;
+        }
+
+        return string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(uri.Host, "raw.githubusercontent.com", StringComparison.OrdinalIgnoreCase) &&
+               uri.AbsolutePath.StartsWith("/amnweb/yasb-themes/", StringComparison.OrdinalIgnoreCase);
     }
 
     public async Task<bool> RestoreBackupAsync(bool restartYasb = true, CancellationToken ct = default)
@@ -267,13 +299,14 @@ public sealed class YasbService
                 return false;
             }
 
-            Process.Start(new ProcessStartInfo(exe)
+            var startInfo = new ProcessStartInfo("explorer.exe")
             {
-                UseShellExecute = true,
-                WorkingDirectory = Path.GetDirectoryName(exe) ?? string.Empty
-            });
+                UseShellExecute = false
+            };
+            startInfo.ArgumentList.Add(exe);
+            Process.Start(startInfo);
 
-            _log.Info(nameof(YasbService), $"Launched YASB ({exe}).");
+            _log.Info(nameof(YasbService), $"Launched YASB unelevated via explorer.exe ({exe}).");
             return true;
         }
         catch (OperationCanceledException)
@@ -351,7 +384,7 @@ public sealed class YasbService
     private static HttpClient CreateDefaultHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Win39/1.0 (+https://github.com/Win39)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Win39/1.0 (+https://github.com/Sor4-star/Win39)");
         return client;
     }
 }

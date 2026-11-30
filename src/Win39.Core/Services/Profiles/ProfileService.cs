@@ -184,6 +184,12 @@ public sealed class ProfileService
                 }
 
                 var trimmed = appId.Trim();
+                if (!WingetService.IsValidPackageId(trimmed))
+                {
+                    warnings.Add($"Invalid Winget package ID '{trimmed}' was stripped from the profile.");
+                    continue;
+                }
+
                 if (!seenApps.Add(trimmed))
                 {
                     continue;
@@ -266,6 +272,22 @@ public sealed class ProfileService
             $"Imported profile '{sanitized.Name}' ({validAppIds.Count} apps, {validTweakIds.Count} tweaks, {validPersonalization.Count} personalization items, {warnings.Count} warnings).");
 
         return new ProfileLoadResult(true, sanitized, warnings, null);
+    }
+
+    public IReadOnlyList<string> GetOutOfCatalogAppIds(ProfileData profile)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+
+        var curated = _appCatalog
+            .GetCuratedApps()
+            .Select(a => a.Id)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return (profile.AppIds ?? [])
+            .Where(id => !string.IsNullOrWhiteSpace(id) && !curated.Contains(id.Trim()))
+            .Select(id => id.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
     }
 
     public async Task<BatchOperationResult> ApplyProfileAsync(

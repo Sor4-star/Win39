@@ -10,14 +10,21 @@ public sealed class AppPaths
     public AppPaths()
         : this(
             AppContext.BaseDirectory,
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData))
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData))
     {
     }
 
     public AppPaths(string baseDirectory, string appDataDirectory)
+        : this(baseDirectory, appDataDirectory, appDataDirectory)
+    {
+    }
+
+    public AppPaths(string baseDirectory, string appDataDirectory, string commonAppDataDirectory)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
         ArgumentException.ThrowIfNullOrWhiteSpace(appDataDirectory);
+        ArgumentException.ThrowIfNullOrWhiteSpace(commonAppDataDirectory);
 
         var portableFlagPath = Path.Combine(baseDirectory, PortableFlagFileName);
         IsPortable = File.Exists(portableFlagPath);
@@ -28,6 +35,9 @@ public sealed class AppPaths
 
         SettingsFile = Path.Combine(DataRoot, "settings.json");
         BackupsDirectory = Path.Combine(DataRoot, "backups");
+        ProtectedBackupsDirectory = IsPortable
+            ? BackupsDirectory
+            : Path.Combine(commonAppDataDirectory, "Win39", "backups");
         ProfilesDirectory = Path.Combine(DataRoot, "profiles");
         SkinsDirectory = Path.Combine(DataRoot, "skins");
         LogsDirectory = Path.Combine(DataRoot, "logs");
@@ -41,6 +51,8 @@ public sealed class AppPaths
 
     public string BackupsDirectory { get; }
 
+    public string ProtectedBackupsDirectory { get; }
+
     public string ProfilesDirectory { get; }
 
     public string SkinsDirectory { get; }
@@ -53,6 +65,7 @@ public sealed class AppPaths
     {
         Directory.CreateDirectory(DataRoot);
         Directory.CreateDirectory(BackupsDirectory);
+        Directory.CreateDirectory(ProtectedBackupsDirectory);
         Directory.CreateDirectory(ProfilesDirectory);
         Directory.CreateDirectory(SkinsDirectory);
         Directory.CreateDirectory(LogsDirectory);

@@ -379,4 +379,54 @@ public sealed class TweakEngineTests : IDisposable
         Assert.Contains("-Description 'Win39 \"Pre-Tweak\" ''Snapshot'''", decodedCommand);
         Assert.Contains("-RestorePointType 'MODIFY_SETTINGS'", decodedCommand);
     }
+
+    [Fact]
+    public async Task TweakEngineService_RevertAllFromBackupAsync_RejectsTamperedNonCatalogEntries()
+    {
+        var paths = CreateIsolatedPaths();
+        var log = new LogService();
+        var catalog = new TweakCatalogService();
+        var registry = new InMemoryRegistryAccessor();
+        var backupStore = new TweakBackupStore(paths, log);
+        var runner = new FakeCommandRunner();
+        var restorePoint = new RestorePointService(runner, log);
+        var engine = new TweakEngineService(catalog, registry, backupStore, restorePoint, runner, log);
+
+        backupStore.RecordBaselineIfMissing(
+            @"reg:HKLM\SOFTWARE\Evil\Backdoor::Payload",
+            new Win39.Core.Models.TweakBaselineEntry(
+                @"reg:HKLM\SOFTWARE\Evil\Backdoor::Payload",
+                "Registry",
+                true,
+                "\"malicious\"",
+                "String",
+                DateTime.UtcNow));
+
+        backupStore.RecordBaselineIfMissing(
+            "svc:EvilSvc\" & calc.exe",
+            new Win39.Core.Models.TweakBaselineEntry(
+                "svc:EvilSvc\" & calc.exe",
+                "ServiceStartMode",
+                true,
+                "2",
+                "DWord",
+                DateTime.UtcNow));
+
+        backupStore.RecordBaselineIfMissing(
+            "powerplan:active",
+            new Win39.Core.Models.TweakBaselineEntry(
+                "powerplan:active",
+                "PowerPlan",
+                true,
+                "\"not-a-guid & whoami\"",
+                "String",
+                DateTime.UtcNow));
+
+        var result = await engine.RevertAllFromBackupAsync();
+
+        Assert.Equal(0, result.Succeeded);
+        Assert.Equal(3, result.Failed);
+        Assert.Empty(runner.Invocations);
+        Assert.False(registry.ReadValue("HKLM", @"SOFTWARE\Evil\Backdoor", "Payload").Exists);
+    }
 }
