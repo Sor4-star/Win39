@@ -65,7 +65,7 @@ jobs:
           "$hash  Win39.App.exe" | Out-File -FilePath dist/artifacts/Win39.App.exe.sha256 -Encoding ascii -NoNewline
 
       - name: Attest Build Provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             dist/artifacts/Win39.App.exe
